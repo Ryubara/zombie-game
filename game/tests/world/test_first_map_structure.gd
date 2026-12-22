@@ -282,6 +282,13 @@ func test_spawn_volumes_sit_outside_every_walkable_area() -> void:
 	for found in volumes:
 		var volume := found as Node3D
 		var aabb := MARKERS.world_aabb(volume)
+		# A zero box means world_aabb could not measure this volume; it must never
+		# intersect-check as "outside everything".
+		(
+			assert_bool(aabb.size != Vector3.ZERO)
+			. override_failure_message(str(volume.name) + " has no measurable box")
+			. is_true()
+		)
 		for floor_aabb in walkable:
 			(
 				assert_bool(not aabb.intersects(floor_aabb))
@@ -295,6 +302,27 @@ func test_spawn_volumes_sit_outside_every_walkable_area() -> void:
 			. override_failure_message(str(volume.name) + " must be gated by a door")
 			. is_true()
 		)
+
+
+func test_world_aabb_fails_loudly_on_a_node_without_a_measurable_shape() -> void:
+	# A bare node, and a collision node whose shape is not a box, both return the
+	# zero-sized sentinel: callers can detect the failure instead of intersecting
+	# against a silently empty box.
+	var bare := Node3D.new()
+	bare.name = "BareShapeless"
+	add_child(bare)
+	var bare_aabb := MARKERS.world_aabb(bare)
+	assert_bool(bare_aabb.size == Vector3.ZERO).is_true()
+	var capsule := CollisionShape3D.new()
+	capsule.name = "CapsuleShape"
+	capsule.shape = CapsuleShape3D.new()
+	bare.add_child(capsule)
+	var capsule_aabb := MARKERS.world_aabb(bare)
+	assert_bool(capsule_aabb.size == Vector3.ZERO).is_true()
+	# The sentinel is exactly the box that silently passes intersection tests: prove
+	# the covering assertion catches it.
+	var volume_box := AABB(Vector3(10.0, 0.0, 10.0), Vector3(2.0, 2.0, 2.0))
+	assert_bool(bare_aabb.intersects(volume_box)).is_false()
 
 
 func test_the_map_tags_its_landmarks_and_camp_points_on_walkable_floor() -> void:

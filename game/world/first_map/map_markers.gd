@@ -10,7 +10,10 @@ extends Node3D
 
 
 ## The world-space axis-aligned box of a marker or block: its mesh, or its collision shapes
-## when it has no mesh (a spawn volume is a shape only).
+## when it has no mesh (a spawn volume is a shape only). Only box-shaped collisions are
+## measured; anything else fails loudly: `push_error` plus a zero-sized sentinel box, which
+## callers must never read as a real (empty) footprint — a shape-less node measured here
+## would otherwise pass every intersection test vacuously.
 static func world_aabb(node: Node3D) -> AABB:
 	if node is MeshInstance3D:
 		var mesh_instance := node as MeshInstance3D
@@ -22,6 +25,9 @@ static func world_aabb(node: Node3D) -> AABB:
 			if shape is BoxShape3D:
 				var size: Vector3 = (shape as BoxShape3D).size
 				return child.global_transform * AABB(-size / 2.0, size)
+	push_error(
+		"map_markers.world_aabb: %s has no mesh and no BoxShape3D collision child" % str(node.name)
+	)
 	return AABB()
 
 
