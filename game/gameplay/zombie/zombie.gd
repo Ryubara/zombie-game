@@ -16,6 +16,9 @@ signal hit_registered(damage: int, headshot: bool)
 signal died
 ## Emitted once, when the zombie comes within ARRIVE_DISTANCE of its target.
 signal arrived_at_target
+## Emitted once, when the stuck rule despawns the zombie; the spawner (issue #7) answers it
+## with a fresh zombie.
+signal respawn_requested(zombie: Node)
 
 ## The brief's arrival radius: within 1.0 m of the target counts as arrived.
 const ARRIVE_DISTANCE := 1.0
@@ -29,6 +32,11 @@ const HEAD_LIMB := &"head"
 const STAGGER_SECONDS := 0.4
 ## ...to this fraction of its tier speed. Hits register through the stagger (no stun-lock).
 const STAGGER_SPEED_FACTOR := 0.5
+## The stuck rule's progress floor: a position change under this many metres over
+## STUCK_SECONDS counts as no progress.
+const STUCK_MIN_PROGRESS := 0.1
+## The stuck rule's window: five seconds of no progress despawns the zombie.
+const STUCK_SECONDS := 5.0
 
 ## The node the zombie chases; the spawner injects the nearest living player.
 var target: Node3D
@@ -42,6 +50,11 @@ var melee: ZombieMelee
 var _arrived := false
 ## Seconds of stagger left; above zero the zombie moves at half speed.
 var _stagger := 0.0
+## The stuck watch: the position progress is measured from and the seconds the zombie has
+## stayed within STUCK_MIN_PROGRESS of it. Real progress restarts it; the melee reach,
+## arrival and death cancel it.
+var _stuck_from := Vector3.INF
+var _stuck_seconds := 0.0
 
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 
@@ -108,3 +121,33 @@ func _physics_process(delta: float) -> void:
 	if global_position.distance_to(target.global_position) <= ARRIVE_DISTANCE:
 		_arrived = true
 		arrived_at_target.emit()
+	else:
+		_watch_stuck(delta)
+
+
+# The stuck rule's watch: a zombie with no path progress toward a target outside the melee
+# reach — under STUCK_MIN_PROGRESS metres over STUCK_SECONDS — despawns and asks for a
+# respawn. This is the recovery for a zombie wedged in geometry: it despawns cleanly instead
+# of grinding forever. Progress restarts the clock; standing inside the reach to swing and
+# being queued for free cancel it, so a despawning zombie never leaves a half-applied
+# attack behind.
+func _watch_stuck(delta: float) -> void:
+	# A body already queued for free by take_hit() must not start a respawn race in the gap
+	# before it leaves the tree: the dead do not ask for a respawn.
+	if health <= 0:
+		return
+	if global_position.distance_to(target.global_position) <= ZombieMelee.RANGE:
+		_restart_stuck_watch()
+		return
+	if global_position.distance_to(_stuck_from) >= STUCK_MIN_PROGRESS:
+		_restart_stuck_watch()
+		return
+	_stuck_seconds += delta
+	if _stuck_seconds >= STUCK_SECONDS:
+		respawn_requested.emit(self)
+		queue_free()
+
+
+func _restart_stuck_watch() -> void:
+	_stuck_from = global_position
+	_stuck_seconds = 0.0
