@@ -13,18 +13,21 @@ func test_main_scene_shows_the_prototype_level_through_a_current_camera() -> voi
 	assert_bool(camera.current).is_true()
 
 
-func test_the_view_camera_is_a_phantom_camera_the_host_follows() -> void:
+func test_the_host_follows_the_player_camera_and_does_not_tween_in_from_the_origin() -> void:
 	var runner := scene_runner("res://main.tscn")
 	for _frame in 8:
 		await await_idle_frame()
 	var scene := runner.scene()
 	var host: PhantomCameraHost = scene.get_node("Camera/PhantomCameraHost")
-	var view: PhantomCamera3D = scene.get_node("ViewCamera")
-	assert_bool(view.is_active()).is_true()
-	assert_object(host.get_active_pcam()).is_same(view)
+	var player_camera: PhantomCamera3D = scene.get_node("Player/PlayerCamera")
+	# The gameplay camera out-raises the menu's ViewCamera (proved in tests/gameplay).
+	assert_bool(player_camera.is_active()).is_true()
+	assert_object(host.get_active_pcam()).is_same(player_camera)
 	var camera: Camera3D = scene.get_node("Camera")
 	# It does not tween in from the origin when the game starts (`tween_on_load` is off).
-	assert_vector(camera.global_position).is_equal_approx(view.global_position, Vector3.ONE * 0.05)
+	assert_vector(camera.global_position).is_equal_approx(
+		player_camera.global_position, Vector3.ONE * 0.05
+	)
 
 
 func test_the_main_scene_is_the_one_the_project_runs() -> void:
