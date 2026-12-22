@@ -1,3 +1,4 @@
+class_name Player
 extends CharacterBody3D
 ## The player rig: a capsule body in the main scene, carried by the physics engine and followed
 ## by its own `PlayerCamera` (a PhantomCamera3D the host prefers over the menu's ViewCamera).
@@ -24,3 +25,6 @@ const ADS_FOV := 48.0
 
 ## The body this script drives; later systems reach the player through it.
 @onready var body: CharacterBody3D = self
+
+## The movement state -- walk, sprint and the sprint budget -- this rig grows first.
+@onready var movement := PlayerMovement.new(self)
