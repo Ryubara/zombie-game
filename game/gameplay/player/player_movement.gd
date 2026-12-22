@@ -1,8 +1,9 @@
 class_name PlayerMovement
 extends RefCounted
-## The player's movement state: walk, sprint and the sprint budget (docs/design/controller.md).
-## It owns the sprint bookkeeping and the speed the body moves at, and reads every pinned
-## figure from `Player` -- the constants live there, never duplicated here. The sprint-out tax
+## The player's movement state: walk, sprint, the sprint budget and the rig's aim flag
+## (docs/design/controller.md). It owns the sprint bookkeeping and the speed the body moves at,
+## and reads every pinned figure from `Player` -- the constants live there, never duplicated
+## here. The sprint-out tax
 ## (accuracy after a sprint) is not tracked here: it belongs to the combat state, armed by a
 ## sprint that ends by RELEASE (controller.md:9, "after releasing sprint"); `sprint_ended`
 ## carries the exhaustion-vs-release distinction so combat can tell the two apart.
@@ -40,11 +41,24 @@ var is_sprinting: bool:
 		_sprint_held = value
 		_refresh_sprint()
 
+## Whether the player aims down sights now: the rig mirrors its flag here; while aiming, the
+## speed the body moves at carries the pinned ADS move factor.
+var is_aiming: bool:
+	get:
+		return _aiming
+	set(value):
+		if value == _aiming:
+			return
+		_aiming = value
+		speed_changed.emit(current_speed())
+
 ## The sprint hold, as the input layer sets it; the budget can end the sprint while the hold
 ## goes on, so the hold and the active sprint are kept apart.
 var _sprint_held := false
 ## Whether the sprint is active now.
 var _sprinting := false
+## Whether the aim is held now.
+var _aiming := false
 
 
 func _init(body_to_drive: CharacterBody3D) -> void:
@@ -52,11 +66,14 @@ func _init(body_to_drive: CharacterBody3D) -> void:
 
 
 ## The speed the body moves at now: the walk speed times the weapon factor, sprinted at the
-## sprint multiplier the pinned speeds derive (SPRINT_SPEED / WALK_SPEED).
+## sprint multiplier the pinned speeds derive (SPRINT_SPEED / WALK_SPEED), and slowed at the
+## pinned ADS move factor while aiming.
 func current_speed() -> float:
 	var speed := Player.WALK_SPEED * weapon_move_factor
 	if _sprinting:
 		speed *= Player.SPRINT_SPEED / Player.WALK_SPEED
+	if _aiming:
+		speed *= Player.ADS_MOVE_FACTOR
 	return speed
 
 

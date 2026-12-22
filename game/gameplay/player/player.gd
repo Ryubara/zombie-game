@@ -4,7 +4,7 @@ extends CharacterBody3D
 ## by its own `PlayerCamera` (a PhantomCamera3D the host prefers over the menu's ViewCamera).
 ## The controller's states -- movement, combat, interact -- grow on this skeleton one issue at a
 ## time (docs/design/controller.md); every constant below is a pinned figure from
-## docs/design/numbers.md, used verbatim.
+## docs/design/numbers.md or the controller plan, used verbatim.
 
 ## Walk speed in metres per second.
 const WALK_SPEED := 4.0
@@ -22,10 +22,29 @@ const SPREAD_PER_SHOT_DEG := 0.4
 const SPREAD_RECOVERY_DEG_PER_SEC := 2.0
 ## Move-speed factor while aiming down sights.
 const ADS_MOVE_FACTOR := 0.6
+## Spread factor while aiming down sights: ADS reads the shot cone at a quarter of the hip
+## spread of the same state.
+const ADS_SPREAD_FACTOR := 0.25
 ## The camera's field of view at rest, in degrees.
 const BASE_FOV := 60.0
 ## The camera's field of view while aiming down sights, in degrees.
 const ADS_FOV := 48.0
+## Seconds the camera fov takes to tween between the base fov and the ADS fov.
+const ADS_FOV_TWEEN_SEC := 0.15
+
+## Whether the player aims down sights now: the input layer holds and releases it. Setting it
+## propagates to the movement state (the slowed walk) and tweens the camera lens fov between the
+## pinned base and ADS fovs.
+var is_aiming := false:
+	set(value):
+		if value == is_aiming:
+			return
+		is_aiming = value
+		movement.is_aiming = value
+		_tween_fov()
+
+## The fov tween in flight, replaced on every aim change.
+var _fov_tween: Tween
 
 ## The body this script drives; later systems reach the player through it.
 @onready var body: CharacterBody3D = self
@@ -34,3 +53,19 @@ const ADS_FOV := 48.0
 @onready var movement := PlayerMovement.new(self)
 ## The combat state -- hip spread, the sprint-out tax and the deterministic recoil read.
 @onready var combat := PlayerCombat.new(self, movement)
+## The rig camera the host follows: its lens fov tweens with the aim.
+@onready var player_camera: PhantomCamera3D = get_node_or_null("PlayerCamera")
+
+
+## Tweens the rig camera's lens fov to the ADS or the base fov over the pinned tween time.
+func _tween_fov() -> void:
+	var lens = null
+	if player_camera != null:
+		lens = player_camera.camera_3d_resource
+	if lens == null:
+		return
+	if _fov_tween != null and _fov_tween.is_valid():
+		_fov_tween.kill()
+	var target := ADS_FOV if is_aiming else BASE_FOV
+	_fov_tween = create_tween()
+	_fov_tween.tween_property(lens, "fov", target, ADS_FOV_TWEEN_SEC)

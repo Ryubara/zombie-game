@@ -1,8 +1,12 @@
 class_name PlayerCombat
 extends RefCounted
 ## The player's combat state: hip spread, the sprint-out tax and the deterministic recoil read
-## (docs/design/controller.md). It reads the pinned figures from `Player` and the sprint state
-## from `PlayerMovement`; magazine state and reload durations are a later task.
+## (docs/design/controller.md). It reads the pinned figures from `Player` and the sprint and aim
+## state from `PlayerMovement`; magazine state and reload durations are a later task.
+##
+## ADS spread: while the aim is held the shot cone reads at the pinned ADS spread factor (a
+## quarter of the hip spread of the same state); the accumulated burst itself is untouched, so
+## releasing the aim gives the full hip spread back.
 ##
 ## Spread reading (plan task 3): the brief's "each shot past the 5th in a burst adds 0.4
 ## degrees" is the design notes' punished-behaviour phrasing ("spraying past bullet 5"), not a
@@ -69,8 +73,11 @@ func fire() -> bool:
 	return true
 
 
-## The accumulated hip spread in degrees.
+## The spread the shot cone carries now, in degrees: the accumulated burst, tightened at the
+## pinned ADS spread factor while the player aims.
 func current_spread_deg() -> float:
+	if movement.is_aiming:
+		return spread_deg * Player.ADS_SPREAD_FACTOR
 	return spread_deg
 
 
@@ -102,7 +109,7 @@ func _on_sprint_ended(by_exhaustion: bool) -> void:
 ## The aim direction (the body's forward, the crosshair at rest) deviated by a random point
 ## inside the shot's spread cone: zero spread is exactly the crosshair, a spray is not.
 func _aim_direction() -> Vector3:
-	var deviation := deg_to_rad(rng.randf() * spread_deg)
+	var deviation := deg_to_rad(rng.randf() * current_spread_deg())
 	var azimuth := rng.randf() * TAU
 	var local := Vector3(
 		sin(deviation) * sin(azimuth), sin(deviation) * cos(azimuth), -cos(deviation)
