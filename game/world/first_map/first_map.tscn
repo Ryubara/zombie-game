@@ -172,7 +172,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 16)
 script = ExtResource("landmark")
 
 [node name="CampPoint" type="Node3D" parent="Rooms/RoomSouthWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, 5)
 script = ExtResource("camp")
 
 [node name="RoomSouthEast" type="Node3D" parent="Rooms"]
@@ -214,11 +214,11 @@ cost = 750
 opens_to = NodePath("..")
 
 [node name="Landmark" type="Node3D" parent="Rooms/RoomSouthEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 21)
 script = ExtResource("landmark")
 
 [node name="CampPoint" type="Node3D" parent="Rooms/RoomSouthEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 3)
 script = ExtResource("camp")
 
 [node name="SpawnVolumes" type="Node3D" parent="."]
@@ -254,3 +254,136 @@ gates_to = NodePath("../../Rooms/RoomSouthEast/Door")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeWest"]
 shape = SubResource("spawn_box")
+
+[node name="CircleArena" type="Node3D" parent="Rooms/RoomNorthWest"]
+[node name="WallNorthA" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.25, 2, -20.5)
+size = Vector3(2.5, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallNorthB" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 2, -20.5)
+size = Vector3(2.5, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallSouth" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2, -3.5)
+size = Vector3(7, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallWest" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 2, -12)
+size = Vector3(1, 4, 7)
+material = ExtResource("wall")
+
+[node name="WallEast" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 2, -12)
+size = Vector3(1, 4, 7)
+material = ExtResource("wall")
+
+[node name="WallCornerNW1" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, 0.382683, -19.767767, 2, -17.267767)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallCornerNW2" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, 0.92388, -17.267767, 2, -19.767767)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallCornerNE1" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, 0.92388, -6.732233, 2, -19.767767)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallCornerNE2" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, 0.382683, -4.232233, 2, -17.267767)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallCornerSW1" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(-0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, -0.92388, -17.267767, 2, -4.232233)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallCornerSW2" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(-0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, -0.382683, -19.767767, 2, -6.732233)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallCornerSE1" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(-0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, -0.382683, -4.232233, 2, -6.732233)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallCornerSE2" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(-0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, -0.92388, -6.732233, 2, -4.232233)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="LoopPath" type="Node3D" parent="Rooms/RoomSouthEast"]
+[node name="Core" parent="Rooms/RoomSouthEast/LoopPath" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2, 12)
+size = Vector3(14, 4, 14)
+material = ExtResource("wall")
+
+[node name="CrescentGaps" type="Node3D" parent="Rooms/RoomSouthWest"]
+[node name="WallArc1Seg1" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(-0.913414, 0, 0.407032, 0, 1, 0, -0.407032, 0, -0.913414, -14.442192, 2, 17.480483)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc1Seg2" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(-0.669051, 0, 0.743217, 0, 1, 0, -0.743217, 0, -0.669051, -16.459302, 2, 16.014303)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc1Seg3" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(-0.309119, 0, 0.951023, 0, 1, 0, -0.951023, 0, -0.309119, -17.706139, 2, 13.854717)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc1Seg4" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(0.104207, 0, 0.994556, 0, 1, 0, -0.994556, 0, 0.104207, -17.967334, 2, 11.374758)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc2Seg1" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(0.809207, 0, 0.587524, 0, 1, 0, -0.587524, 0, 0.809207, -15.525142, 2, 7.144758)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc2Seg2" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(0.97817, 0, 0.207806, 0, 1, 0, -0.207806, 0, 0.97817, -13.246838, 2, 6.13098)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc2Seg3" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(0.97817, 0, -0.207806, 0, 1, 0, 0.207806, 0, 0.97817, -10.753162, 2, 6.13098)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc2Seg4" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(0.809207, 0, -0.587524, 0, 1, 0, 0.587524, 0, 0.809207, -8.474858, 2, 7.144758)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc3Seg1" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(0.104207, 0, -0.994556, 0, 1, 0, 0.994556, 0, 0.104207, -6.032666, 2, 11.374758)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc3Seg2" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(-0.309119, 0, -0.951023, 0, 1, 0, 0.951023, 0, -0.309119, -6.293861, 2, 13.854717)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc3Seg3" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(-0.669051, 0, -0.743217, 0, 1, 0, 0.743217, 0, -0.669051, -7.540698, 2, 16.014303)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc3Seg4" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(-0.913414, 0, -0.407032, 0, 1, 0, 0.407032, 0, -0.913414, -9.557808, 2, 17.480483)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
