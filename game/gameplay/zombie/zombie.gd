@@ -9,6 +9,11 @@ extends CharacterBody3D
 ## Emitted once per landed swing, with the target and the damage; the HUD (issue #9) consumes
 ## it for hit feedback.
 signal hit_landed(target: Node3D, damage: int)
+## Emitted once per registered hit, with the damage and whether the struck limb was the head;
+## the HUD (issue #9) consumes it for hit feedback.
+signal hit_registered(damage: int, headshot: bool)
+## Emitted once, when the zombie's health drops to zero; the body is queued for free right after.
+signal died
 ## Emitted once, when the zombie comes within ARRIVE_DISTANCE of its target.
 signal arrived_at_target
 
@@ -17,15 +22,26 @@ const ARRIVE_DISTANCE := 1.0
 ## Gravity keeps the body on the floor: the baked navmesh sits above the floor (the baker
 ## rounds the surface up to whole cells), so steering reads the path in x and z only.
 const GRAVITY := 9.8
+## The hit-feedback convention: the headshot flag of hit_registered is true exactly when the
+## struck limb is this one.
+const HEAD_LIMB := &"head"
+## A registered hit slows the zombie for this many seconds...
+const STAGGER_SECONDS := 0.4
+## ...to this fraction of its tier speed. Hits register through the stagger (no stun-lock).
+const STAGGER_SPEED_FACTOR := 0.5
 
 ## The node the zombie chases; the spawner injects the nearest living player.
 var target: Node3D
+## The health for the spawn's round, drawn from RoundScaling in setup().
+var health := 0
 ## The tier speed in m/s, drawn from the round's speed roll in setup().
 var speed := 0.0
 ## The melee check and cooldown for this zombie; built in _init with the zombie as attacker.
 var melee: ZombieMelee
 
 var _arrived := false
+## Seconds of stagger left; above zero the zombie moves at half speed.
+var _stagger := 0.0
 
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 
@@ -37,6 +53,7 @@ func _init() -> void:
 # Draws the round's speed roll, falls into its tier and takes that tier's speed. An unknown
 # tier would make RoundScaling.tier_speed() return a silent 0.0, so the call site guards it.
 func setup(round_number: int, rng: RandomNumberGenerator) -> void:
+	health = RoundScaling.health_for_round(round_number)
 	var tier := RoundScaling.tier_for_roll(RoundScaling.speed_roll(round_number, rng))
 	speed = RoundScaling.tier_speed(tier)
 	if speed <= 0.0:
@@ -44,8 +61,27 @@ func setup(round_number: int, rng: RandomNumberGenerator) -> void:
 		speed = RoundScaling.tier_speed(&"walk")
 
 
+# Applies one landed hit: chips the health drawn from the round, emits hit_registered (the
+# headshot flag is the limb == HEAD_LIMB convention) and staggers the zombie. Health at or
+# below zero emits died once and queues the body for free; queue_free is deferred, so the
+# health guard is what keeps a hit on the falling body from emitting died a second time.
+func take_hit(damage: int, limb: StringName) -> void:
+	if health <= 0:
+		return
+	health -= damage
+	hit_registered.emit(damage, limb == HEAD_LIMB)
+	if health <= 0:
+		died.emit()
+		queue_free()
+		return
+	_stagger = STAGGER_SECONDS
+
+
 func _physics_process(delta: float) -> void:
 	melee.tick(delta)
+	# The stagger counts down through everything, including a chase that has not started yet;
+	# it only ever scales the speed, never gates a hit.
+	_stagger = maxf(0.0, _stagger - delta)
 	# A freed target must not be dereferenced: is_instance_valid covers both null and freed.
 	if not is_instance_valid(target):
 		return
@@ -63,8 +99,9 @@ func _physics_process(delta: float) -> void:
 	if not _agent.is_navigation_finished():
 		next_point = _agent.get_next_path_position()
 	var direction := global_position.direction_to(next_point)
-	velocity.x = direction.x * speed
-	velocity.z = direction.z * speed
+	var step_speed := speed * STAGGER_SPEED_FACTOR if _stagger > 0.0 else speed
+	velocity.x = direction.x * step_speed
+	velocity.z = direction.z * step_speed
 	# The agent reads its velocity to predict and steer around neighbours.
 	_agent.velocity = velocity
 	move_and_slide()
