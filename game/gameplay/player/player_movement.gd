@@ -3,13 +3,15 @@ extends RefCounted
 ## The player's movement state: walk, sprint and the sprint budget (docs/design/controller.md).
 ## It owns the sprint bookkeeping and the speed the body moves at, and reads every pinned
 ## figure from `Player` -- the constants live there, never duplicated here. The sprint-out tax
-## (accuracy after a sprint) is not tracked here: it belongs to the combat state, and a sprint
-## that ends because the budget ran out taxes the NEXT sprint start, not the current one.
+## (accuracy after a sprint) is not tracked here: it belongs to the combat state, armed by a
+## sprint that ends by RELEASE (controller.md:9, "after releasing sprint"); `sprint_ended`
+## carries the exhaustion-vs-release distinction so combat can tell the two apart.
 
 ## Emitted when the sprint becomes active: held with budget left.
 signal sprint_started
-## Emitted when the sprint stops: released, or the budget ran out and the player dropped to walk.
-signal sprint_ended
+## Emitted when the sprint stops: released (`by_exhaustion` false), or the budget ran out and
+## the player dropped to walk while the hold goes on (`by_exhaustion` true).
+signal sprint_ended(by_exhaustion: bool)
 ## Emitted with the new speed whenever the speed the body moves at changes.
 signal speed_changed(new_speed: float)
 
@@ -94,5 +96,5 @@ func _refresh_sprint() -> void:
 	if active:
 		sprint_started.emit()
 	else:
-		sprint_ended.emit()
+		sprint_ended.emit(_sprint_held)
 	speed_changed.emit(current_speed())

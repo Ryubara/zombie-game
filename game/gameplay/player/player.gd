@@ -16,6 +16,10 @@ const SPRINT_BUDGET := 5.0
 const SPRINT_RECHARGE_RATE := 1.0
 ## Seconds of reduced accuracy after releasing a sprint (the sprint-out tax).
 const SPRINT_OUT_TAX := 0.25
+## Spread added per shot fired past the first-shot contract, in degrees.
+const SPREAD_PER_SHOT_DEG := 0.4
+## Spread recovered per second while the player is settled, in degrees.
+const SPREAD_RECOVERY_DEG_PER_SEC := 2.0
 ## Move-speed factor while aiming down sights.
 const ADS_MOVE_FACTOR := 0.6
 ## The camera's field of view at rest, in degrees.
@@ -28,3 +32,5 @@ const ADS_FOV := 48.0
 
 ## The movement state -- walk, sprint and the sprint budget -- this rig grows first.
 @onready var movement := PlayerMovement.new(self)
+## The combat state -- hip spread, the sprint-out tax and the deterministic recoil read.
+@onready var combat := PlayerCombat.new(self, movement)
