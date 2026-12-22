@@ -1,10 +1,14 @@
 # The chasing agent of docs/design/numbers.md: it walks the navmesh to its target at the tier
 # speed drawn in setup(), steered by the physics engine's crowd avoidance (never a flocking
-# script of our own). The spawner (issue #7) instantiates zombie.tscn and calls setup(); the
-# tests instantiate it directly against a stub target.
+# script of our own), and melees what it reaches with ZombieMelee. The spawner (issue #7)
+# instantiates zombie.tscn and calls setup(); the tests instantiate it directly against a
+# stub target.
 class_name Zombie
 extends CharacterBody3D
 
+## Emitted once per landed swing, with the target and the damage; the HUD (issue #9) consumes
+## it for hit feedback.
+signal hit_landed(target: Node3D, damage: int)
 ## Emitted once, when the zombie comes within ARRIVE_DISTANCE of its target.
 signal arrived_at_target
 
@@ -18,10 +22,16 @@ const GRAVITY := 9.8
 var target: Node3D
 ## The tier speed in m/s, drawn from the round's speed roll in setup().
 var speed := 0.0
+## The melee check and cooldown for this zombie; built in _init with the zombie as attacker.
+var melee: ZombieMelee
 
 var _arrived := false
 
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
+
+
+func _init() -> void:
+	melee = ZombieMelee.new(self)
 
 
 # Draws the round's speed roll, falls into its tier and takes that tier's speed. An unknown
@@ -35,7 +45,14 @@ func setup(round_number: int, rng: RandomNumberGenerator) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if target == null or _arrived:
+	melee.tick(delta)
+	# A freed target must not be dereferenced: is_instance_valid covers both null and freed.
+	if not is_instance_valid(target):
+		return
+	if melee.can_attack():
+		hit_landed.emit(target, ZombieMelee.DAMAGE)
+		melee.swing()
+	if _arrived:
 		return
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
