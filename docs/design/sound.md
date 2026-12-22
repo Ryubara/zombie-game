@@ -1,6 +1,6 @@
 # Sound
 
-The buses, their volumes and the wind that 3D Blank started with.
+The buses, their volumes, the wind that 3D Blank started with, and the plan for the rest of the soundscape.
 
 ## Buses
 
@@ -20,6 +20,42 @@ volume and bus are the node's own, and the `Ambient` slider of `AudioSettings` s
 When the game quits, `AudioSettings` stops the players under its parent and waits for the audio thread to let go of them;
 without that, a sound still playing at exit is reported as a leak (`ObjectDB instances were leaked at exit`), which a
 test run's CI check fails on.
+
+## The soundscape plan
+
+The whole soundscape is generated with ElevenLabs inside a budget the maintainer set: **3,000–5,000 credits for this
+project, all of it** (SFX auto-duration generations cost 200 credits each; manual durations cost 40 credits per second;
+music costs about 900 credits per minute). Few assets, generated once, committed with their licence entries; no
+regeneration without a reason, because every API regeneration costs full price. The API shapes and prices below come
+from the ElevenLabs docs researched for this page; the plan is the maintainer's budget applied to the game's needs
+(the feel requirements come from [Controller](controller.md)).
+
+| Asset | Method | Credits |
+| --- | --- | --- |
+| Gunshots — one signature per weapon class (pistol, SMG, AR, shotgun, LMG) | SFX, auto duration, 5 gens | 1,000 |
+| Zombie idle groan / alert variants | SFX, auto duration, 3 gens | 600 |
+| Zombie hit reaction (flesh impact and grunt) | SFX, auto duration, 1 gen | 200 |
+| Zombie death, two variants | SFX, auto duration, 2 gens | 400 |
+| Round-start sting | Music, ~15 s instrumental | ~225 |
+| Ambient loop (distant wind, moans, machinery) | SFX, seamless loop, 20 s | 800 |
+| Upgrade / door-buy stinger | SFX, auto duration, 1 gen | 200 |
+| **Planned subtotal** | | **3,425** |
+| Reserve for retakes (~1 retry per asset) | | **~850** |
+| **Total ceiling** | | **~4,275** |
+
+Production notes:
+
+- Prompts describe action, setting and atmosphere ("single heavy pistol shot, sharp crack with a concrete reverb
+  tail, indoor parking garage"), never bare categories; every gunshot keeps its transient plus tail.
+- Ambiguous prompts are compared across model versions before credits are committed, counting the reserve for the
+  comparison; the exact request of every "good" generation is committed beside the file — the API has no free
+  regenerations, so the request is the reproducible artifact.
+- The 20 s ambient loop is the priciest line; if seamless looping misbehaves on the current model, fall back to a
+  30 s auto-duration generation crossfaded in-engine, which frees ~600 credits.
+- Loudness and energy are measured from the generated recordings before commit (the kit's audio rules); no
+  sound design in bus effects — the web build ignores them.
+- Music commercial use needs the studio's paid plan (it has one); verify the displayed pre-generation price before
+  confirming any music call.
 
 ## Licence of the sounds
 
