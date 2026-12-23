@@ -70,7 +70,7 @@ player rig.
 
 - **Rounds 5–9 count:** the numbers page pins rounds 1–4 (×0.2/0.4/0.6/0.8 ramp) and the round-10+ growth anchors
   (33/60/105 at 10/20/30) but no round 5–9 figure. The growth curve `floor(base × (1 + 0.09 × round² / 24))`
-  carries rounds 5–9 (solo: 26, 28, 29, 31, 33): it hits every pinned anchor, is monotone from the round-4 value
+  carries rounds 5–9 (solo: 26, 27, 28, 29, 31): it hits every pinned anchor, is monotone from the round-4 value
   (19), and invents no new figure. Recorded in the report as this lane's reading of the page's gap.
 - **Delay semantics:** the round's delay is the cadence between spawn attempts *and* the wait before the round's
   first spawn (round 1's first zombie lands 2 s after `start_round`).
