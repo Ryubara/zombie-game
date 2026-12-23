@@ -116,13 +116,16 @@ by zombie targeting; post-revive the player is immediately vulnerable. Not re-li
 - [ ] **Step 3: Implement** — the `[input]` map in `project.godot` and the wiring in `player.gd`
   per the rulings above; every constant used is already pinned in `player.gd`.
 - [ ] **Step 4: Run the tests, verify they pass; run the full suite once.**
-- [ ] **Step 5: Commit** `gameplay: Wire the input actions to the player controller states`.
+- [ ] **Step 5: Commit** `gameplay: Add the input wiring to the player controller states`.
 
 ### Task 2: The zombie damage entry
 
 **Files:**
 
 - Modify: `game/gameplay/zombie/zombie.gd` (join the `zombies` group in `_init`, R6)
+- Modify: `game/gameplay/zombie/zombie_melee.gd` (the cone check becomes the yaw cone numbers.md
+  names: judged on the horizontal plane. The 3D bearing it used to judge made every swing on a
+  hip-height player origin fail the cone inside the reach -- discovered by this issue's tests.)
 - Modify: `game/gameplay/player/player.gd` (`take_damage`, the group watch, `_on_zombie_hit`)
 - Test: `game/tests/gameplay/test_player_zombie_damage.gd`
 
