@@ -16,9 +16,6 @@ const MARKERS := preload("res://world/first_map/map_markers.gd")
 ## at least one landmark is visible. A later design task may add camp points or openings
 ## if the maintainer wants the stricter reading.
 const MIN_LANDMARKS := 6
-## The eye height the visibility rays are cast at: the blockout has no player body yet, so
-## a standing player's eye stands in for both the ray's origin and its target height.
-const EYE_M := 1.5
 ## A hidden route starts at the room's door mouth: the horde arrives through the priced
 ## door, so the route's first waypoint stands within this reach of the DoorMarker.
 const MOUTH_TO_DOOR_M := 2.5
@@ -46,9 +43,11 @@ func before_test() -> void:
 	await get_tree().process_frame
 
 
-func _rooms() -> Array[Node]:
+## The campable rooms, by the group the choke test pins: the hidden-route check is a camp
+## room's contract (one route each), so a non-camp room landing under Rooms must not fail it.
+func _camp_rooms() -> Array[Node]:
 	var found: Array[Node] = []
-	for node in _map.get_node("Rooms").get_children():
+	for node in _map.get_tree().get_nodes_in_group("CampRoom"):
 		found.append(node)
 	return found
 
@@ -61,14 +60,19 @@ func _room_floor(room: Node) -> AABB:
 
 
 ## Every solid block in the map except the walkable floors: walls, arcs, the loop core,
-## the choke stubs and the hidden-route baffles (the choke test's solid set).
+## the choke stubs and the hidden-route baffles (the choke test's solid set). A Ring
+## child counts as a floor segment only when its top face sits at floor level (issue
+## #20's narrowing of the whole-Ring-subtree exclusion).
 func _solid_aabbs() -> Array[AABB]:
 	var found: Array[AABB] = []
 	var ring := _map.get_node("Ring")
 	for node in _map.find_children("*", "MeshInstance3D", true, false):
-		if str(node.name).begins_with("Floor") or (node as Node).get_parent() == ring:
+		if str(node.name).begins_with("Floor"):
 			continue
-		found.append(MARKERS.world_aabb(node))
+		var aabb := MARKERS.world_aabb(node)
+		if (node as Node).get_parent() == ring and MARKERS.is_floor_block(node):
+			continue
+		found.append(aabb)
 	return found
 
 
@@ -113,8 +117,8 @@ func test_every_camp_point_sees_at_least_one_landmark() -> void:
 		var visible := 0
 		for landmark_found in landmarks:
 			var landmark := landmark_found as Node3D
-			var from := camp.global_position + Vector3(0.0, EYE_M, 0.0)
-			var to := landmark.global_position + Vector3(0.0, EYE_M, 0.0)
+			var from := camp.global_position + Vector3(0.0, MARKERS.PLAYER_EYE_M, 0.0)
+			var to := landmark.global_position + Vector3(0.0, MARKERS.PLAYER_EYE_M, 0.0)
 			if _line_is_clear(from, to):
 				visible += 1
 		(
@@ -134,7 +138,7 @@ func test_every_camp_point_sees_at_least_one_landmark() -> void:
 ## hidden from the camp point.
 func test_every_camp_room_hides_one_spawn_route_from_its_camp_point() -> void:
 	var solids := _solid_aabbs()
-	for room in _rooms():
+	for room in _camp_rooms():
 		var label := str(room.name)
 		var routes: Array[Node] = []
 		for child in room.get_children():
@@ -238,8 +242,8 @@ func test_every_camp_room_hides_one_spawn_route_from_its_camp_point() -> void:
 		for sample in samples:
 			if mouth.distance_to(sample) <= MOUTH_SEEN_REACH_M:
 				continue
-			var from := Vector3(camp_point.x, EYE_M, camp_point.y)
-			var to := Vector3(sample.x, EYE_M, sample.y)
+			var from := Vector3(camp_point.x, MARKERS.PLAYER_EYE_M, camp_point.y)
+			var to := Vector3(sample.x, MARKERS.PLAYER_EYE_M, sample.y)
 			(
 				assert_bool(not _line_is_clear(from, to))
 				. override_failure_message(

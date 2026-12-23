@@ -47,10 +47,30 @@ func _rooms() -> Array[Node]:
 	return found
 
 
+## The campable rooms, by the group the choke test pins: the per-room behaviour checks
+## (door, emergency gap) belong to camp rooms; a non-camp room landing under Rooms must
+## not fail them. The walkable sets keep `_rooms()`: every room's floor is walkable space
+## whether or not it is campable.
+func _camp_rooms() -> Array[Node]:
+	var found: Array[Node] = []
+	for node in _map.get_tree().get_nodes_in_group("CampRoom"):
+		found.append(node)
+	return found
+
+
+## The room's floor box. A room with no Floor* child fails the assertion here instead of
+## returning an empty AABB of its own: a zero-sized box passes every intersection and
+## containment check vacuously (the world_aabb sentinel class), so a walkable set built
+## from one would prove nothing about that room.
 func _room_floor(room: Node) -> AABB:
 	for node in room.get_children():
 		if node is MeshInstance3D and str(node.name).begins_with("Floor"):
 			return MARKERS.world_aabb(node)
+	(
+		assert_object(null)
+		. override_failure_message(str(room.name) + " has no floor of its own")
+		. is_not_null()
+	)
 	return AABB()
 
 
@@ -79,6 +99,7 @@ func test_the_scene_loads_with_a_ring_and_four_rooms() -> void:
 	assert_str(_map.name).is_equal("FirstMap")
 	assert_int(_ring_segments().size()).is_greater_equal(4)
 	assert_int(_rooms().size()).is_greater_equal(4)
+	assert_int(_camp_rooms().size()).is_greater_equal(4)
 
 
 func test_the_ring_is_one_closed_loop_wide_enough_to_run() -> void:
@@ -157,7 +178,7 @@ func test_every_room_opens_only_through_a_priced_door_or_its_emergency_gap() -> 
 	var ring_aabbs: Array[AABB] = []
 	for segment in _ring_segments():
 		ring_aabbs.append(MARKERS.world_aabb(segment))
-	for room in _rooms():
+	for room in _camp_rooms():
 		var room_floor := _room_floor(room)
 		(
 			assert_bool(room_floor.size != Vector3.ZERO)

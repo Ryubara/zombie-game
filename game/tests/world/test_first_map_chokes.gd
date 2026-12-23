@@ -51,15 +51,20 @@ func _room_floor(room: Node) -> AABB:
 	return AABB()
 
 
-## Every solid block in the map: every mesh except the ring's floor segments and the
-## room floors. Walls, arcs, the loop core and the choke stubs are all solid here.
+## Every solid block in the map: every mesh except the room floors and the ring's floor
+## segments. Walls, arcs, the loop core and the choke stubs are all solid here. A Ring
+## child counts as a floor segment only when its top face sits at floor level — anything
+## else standing under Ring is solid, not a blind subtree exclusion (issue #20).
 func _solid_aabbs() -> Array[AABB]:
 	var found: Array[AABB] = []
 	var ring := _map.get_node("Ring")
 	for node in _map.find_children("*", "MeshInstance3D", true, false):
-		if str(node.name).begins_with("Floor") or (node as Node).get_parent() == ring:
+		if str(node.name).begins_with("Floor"):
 			continue
-		found.append(MARKERS.world_aabb(node))
+		var aabb := MARKERS.world_aabb(node)
+		if (node as Node).get_parent() == ring and MARKERS.is_floor_block(node):
+			continue
+		found.append(aabb)
 	return found
 
 
@@ -181,6 +186,29 @@ func test_the_camp_room_tags_are_the_four_rooms() -> void:
 			]
 		)
 	)
+
+
+## The solid set's narrowing (issue #20): a Ring child counts as a floor segment only at
+## floor level. A stub standing under Ring above the floor is solid — the set no longer
+## excludes the whole Ring subtree blindly when Ring gains children.
+func test_a_ring_child_above_floor_level_is_a_solid() -> void:
+	var solid_count := _solid_aabbs().size()
+	var ring := _map.get_node("Ring")
+	var stub := MeshInstance3D.new()
+	stub.name = "RingStubTest"
+	var box := BoxMesh.new()
+	box.size = Vector3(2.0, 4.0, 2.0)
+	stub.mesh = box
+	ring.add_child(stub)
+	stub.position = Vector3(0.0, 2.0, 0.0)
+	var stub_aabb := MARKERS.world_aabb(stub)
+	assert_float(stub_aabb.end.y).is_greater(MARKERS.FLOOR_TOP_TOLERANCE_M)
+	(
+		assert_int(_solid_aabbs().size())
+		. override_failure_message("the stub did not enter the solid set")
+		. is_equal(solid_count + 1)
+	)
+	assert_bool(_solid_aabbs().has(stub_aabb)).is_true()
 
 
 ## Every choke corridor node exports its clear width, the export sits inside the pinned

@@ -35,9 +35,12 @@ Solo reference points: round 1 ≈ 4–6 zombies, round 10 = 33, round 20 = 60, 
 
 ### Speed tiers
 
-Each spawn draws a speed and a tier falls out of it (WaW/BO1 script: `8 × round + rand(0..35)` against walk ≤ 35,
-run ≤ 70, sprint above; [ZFRR: WaW rounds](https://zfrr.me/hub/world-at-war-rounds/),
-[CoD Wiki: Zombie](https://callofduty.fandom.com/wiki/Zombie)):
+Each spawn draws a speed and a tier falls out of it. From round 4 on the draw is the WaW/BO1 band
+`8 × round + rand(0..35)` against walk ≤ 35, run ≤ 70, sprint above
+([ZFRR: WaW rounds](https://zfrr.me/hub/world-at-war-rounds/),
+[CoD Wiki: Zombie](https://callofduty.fandom.com/wiki/Zombie)); in rounds 1–3 the tier text below
+binds and every draw clamps to walk (`RoundScaling.speed_roll` caps the roll at the walk ceiling,
+35), so the band never rolls a run or sprint in those rounds:
 
 - Rounds 1–3: every zombie walks.
 - Round 4: the round's last zombie sprints — the first scare.

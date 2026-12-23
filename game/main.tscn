@@ -33,7 +33,9 @@ bus = &"Ambient"
 
 [node name="Level" parent="." instance=ExtResource("1_level")]
 
-[node name="Player" type="CharacterBody3D" parent="."]
+; The escape gaps' re-entry gate (world/first_map/escape_gate.gd) recognises the player by
+; this group, as the rooms carry CampRoom and the chokes carry ChokeCorridor.
+[node name="Player" type="CharacterBody3D" parent="." groups=["Player"]]
 position = Vector3(0, 0.9, 0)
 ; CHARACTERS on the layer, CHARACTER_MASK (WORLD | PROPS) on the mask and on the platform floor
 ; layers, as `core/physics_layers/physics_layers.gd` names them (Godot's default floor layers
