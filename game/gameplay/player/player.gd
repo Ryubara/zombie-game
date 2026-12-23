@@ -60,6 +60,11 @@ const ZOMBIE_GROUP := &"zombies"
 const MAX_DELTA := 0.1
 ## The deadzone on the move stick before the body walks (the touch stick carries its own).
 const MOVE_DEADZONE := 0.2
+## The look source's sensitivity: degrees of view per pixel of mouse motion (issue #12;
+## tuned later by playtest feel, not a pinned design figure).
+const LOOK_SENSITIVITY_DEG_PER_PIX := 0.2
+## How far the rig camera's pitch may turn from level, in degrees.
+const PITCH_LIMIT_DEG := 85.0
 
 ## Whether the player aims down sights now: the input layer holds and releases it. Setting it
 ## propagates to the movement state (the slowed walk) and tweens the camera lens fov between the
@@ -161,6 +166,27 @@ func _move_direction() -> Vector3:
 		&"move_left", &"move_right", &"move_back", &"move_forward", MOVE_DEADZONE
 	)
 	return global_basis * Vector3(stick.x, 0.0, -stick.y)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var motion := event as InputEventMouseMotion
+		turn_look(Vector2(motion.relative.x, motion.relative.y) * LOOK_SENSITIVITY_DEG_PER_PIX)
+
+
+## The look source (issue #12): the degrees convention is x right, y down -- the touch
+## layer's own `look_turned` convention, so it can drive this path unchanged. Yaw turns the
+## body (the GLUED camera rides it); pitch turns the PlayerCamera node itself -- the GLUED
+## follow copies position only, so the camera keeps its own rotation -- clamped at the pitch
+## limit. The lens fov is never touched here: player.gd's aim tween owns it.
+func turn_look(degrees: Vector2) -> void:
+	rotate_y(-deg_to_rad(degrees.x))
+	if player_camera == null:
+		return
+	var pitch := player_camera.rotation.x - deg_to_rad(degrees.y)
+	player_camera.rotation.x = clampf(
+		pitch, -deg_to_rad(PITCH_LIMIT_DEG), deg_to_rad(PITCH_LIMIT_DEG)
+	)
 
 
 ## The rig's damage entry (issue #12): a landed zombie swing aimed at the player chips the
