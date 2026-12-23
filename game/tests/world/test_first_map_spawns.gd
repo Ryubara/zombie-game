@@ -1,7 +1,8 @@
-# The first map's spawn volumes: at least eight of them, each gated to a DoorMarker so
-# the spawn economy opens a zone when its door opens (docs/design/map.md, Spawns), each
-# clear of every floor and wall footprint, and each within the pathing search bound of
-# the door it gates.
+# The first map's spawn volumes: at least eight of them, each gated to a DoorMarker or a
+# boarded window so the spawn economy opens a zone when its door opens — and the window
+# route is open from run start (docs/design/map.md, Spawns: "a zone opens when its door
+# opens"; the maintainer's session-9 ruling on #33), each clear of every floor and wall
+# footprint, and each within the pathing search bound of the gate it names.
 extends GdUnitTestSuite
 
 const SCENE := "res://world/first_map/first_map.tscn"
@@ -31,7 +32,7 @@ func before_test() -> void:
 
 
 ## Every mesh in the map: the ring and room floors are walkable, everything else is a
-## wall or solid dressing; a spawn volume must clear all of them.
+## wall, board or solid dressing; a spawn volume must clear all of them.
 func _floor_and_wall_aabbs() -> Array[AABB]:
 	var found: Array[AABB] = []
 	for node in _map.find_children("*", "MeshInstance3D", true, false):
@@ -64,6 +65,7 @@ func test_there_are_at_least_eight_spawn_volumes_and_every_door_is_gated() -> vo
 	)
 	var doors := MARKERS.door_markers(_map)
 	assert_int(doors.size()).is_greater(0)
+	var windows := MARKERS.boarded_windows(_map)
 	var gated: Array[Node] = []
 	for found in volumes:
 		var volume := found as Node
@@ -73,8 +75,8 @@ func test_there_are_at_least_eight_spawn_volumes_and_every_door_is_gated() -> vo
 		if target == null:
 			continue
 		(
-			assert_bool(doors.has(target))
-			. override_failure_message(label + " must be gated by a door of the map")
+			assert_bool(doors.has(target) or windows.has(target))
+			. override_failure_message(label + " must be gated by a door or boarded window of the map")
 			. is_true()
 		)
 		if doors.has(target):
@@ -118,51 +120,53 @@ func test_every_spawn_volume_clears_every_floor_and_wall() -> void:
 			)
 
 
-## Each volume reaches its gated door within the pathing search bound, measured both
-## from the volume's centre and from the nearest point of its AABB. The bound is a
-## search radius, NOT a walkability promise (#7 carry, Task 1's ledger): the route
-## volume-to-door need not be walkable within it — the door gates the zone, and the
-## search gives up beyond the bound.
+## Each volume reaches its gate — its DoorMarker or boarded window — within the pathing
+## search bound, measured both from the volume's centre and from the nearest point of its
+## AABB. The bound is a search radius, NOT a walkability promise (#7 carry, Task 1's
+## ledger): the route volume-to-gate need not be walkable within it — the gate opens the
+## zone, and the search gives up beyond the bound.
 func test_each_spawn_volume_reaches_its_door_within_the_pathing_bound() -> void:
 	var volumes := MARKERS.spawn_volumes(_map)
 	assert_int(volumes.size()).is_greater(0)
 	for found in volumes:
 		var volume := found as Node3D
 		var label := str(volume.name)
-		var door: Node = volume.get_node_or_null(volume.get(&"gates_to"))
-		assert_object(door).override_failure_message(label + " names no gate").is_not_null()
-		if door == null:
+		# The gate is the volume's DoorMarker or boarded window (the window route gates
+		# to the window itself); the bound measures the search radius either way.
+		var gate: Node = volume.get_node_or_null(volume.get(&"gates_to"))
+		assert_object(gate).override_failure_message(label + " names no gate").is_not_null()
+		if gate == null:
 			continue
-		var door_point: Vector3 = (door as Node3D).global_position
+		var gate_point: Vector3 = (gate as Node3D).global_position
 		var aabb := MARKERS.world_aabb(volume)
 		(
 			assert_bool(aabb.size != Vector3.ZERO)
 			. override_failure_message(label + " has no measurable box")
 			. is_true()
 		)
-		var centre_distance := volume.global_position.distance_to(door_point)
+		var centre_distance := volume.global_position.distance_to(gate_point)
 		(
 			assert_float(centre_distance)
 			. override_failure_message(
 				(
 					"%s centres %.2f m from %s — beyond the ~13 m search bound"
-					% [label, centre_distance, str(door.name)]
+					% [label, centre_distance, str(gate.name)]
 				)
 			)
 			. is_less_equal(PATHING_BOUND_M + TOLERANCE_M)
 		)
 		var nearest := Vector3(
-			clampf(door_point.x, aabb.position.x, aabb.end.x),
-			clampf(door_point.y, aabb.position.y, aabb.end.y),
-			clampf(door_point.z, aabb.position.z, aabb.end.z)
+			clampf(gate_point.x, aabb.position.x, aabb.end.x),
+			clampf(gate_point.y, aabb.position.y, aabb.end.y),
+			clampf(gate_point.z, aabb.position.z, aabb.end.z)
 		)
-		var edge_distance := nearest.distance_to(door_point)
+		var edge_distance := nearest.distance_to(gate_point)
 		(
 			assert_float(edge_distance)
 			. override_failure_message(
 				(
 					"%s's nearest corner sits %.2f m from %s — beyond the ~13 m search bound"
-					% [label, edge_distance, str(door.name)]
+					% [label, edge_distance, str(gate.name)]
 				)
 			)
 			. is_less_equal(PATHING_BOUND_M + TOLERANCE_M)
