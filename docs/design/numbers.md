@@ -107,6 +107,24 @@ by round 15–20 — community consensus, researched in the design notes) surviv
 Ammo refills cost half the weapon's price (reference convention). The random-weapon draw and the round-15+ damage
 upgrade are separate issues, not yet priced here.
 
+### Per-weapon figures
+
+The five classes' figures, built by the factories in `weapon_data.gd` and pinned verbatim by `test_player_weapon_table.gd`.
+Reload, spread and recoil are adapted from deadnight's `WeaponDef` .tres values (design reference only, never copied)
+and were approved by the coordinator 2026-12-23 on the maintainer's delegation; the ar row is interpolated and the
+weakest-sourced. Recoil is a feel-level starting shape -- deadnight has no recoil pattern to port -- and expects
+playtest tuning. Damage and fire interval are not here: the weapon system's own issue owns them.
+
+| Class | Mag | Reserve | Reload (s) | Spread base (°) | Recoil (pitch °/shot, yaw 0) | Source |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pistol | 10 | 40 | 1.0 | 0.6 | 0.8 | deadnight `pistol.tres`, straight carry |
+| SMG | 24 | 96 | 1.9 | 1.6 | 0.5 | deadnight mp5/tommy, taken middle |
+| Assault rifle | 24 | 96 | 2.0 | 1.0 | 0.7 | interpolated, weakest-sourced row |
+| Shotgun | 6 | 24 | 2.0 | 5.0 | 1.5 | deadnight `pump_870.tres`, near-exact |
+| LMG | 60 | 240 | 4.0 | 2.6 | 0.6 | deadnight `m249.tres`, reload eased |
+
+Magazines and reserves are the pinned norms and the pinned 4x; deadnight only inspires the rest.
+
 ## The player
 
 | Parameter | Value | Source |
@@ -116,11 +134,14 @@ upgrade are separate issues, not yet priced here.
 | Move speed | 100% with pistol/SMG, 95% with the AR, less with the LMG; slower while aiming | [CoD Wiki: Movement](https://callofduty.fandom.com/wiki/Movement) |
 | Sprint | ~1.6× walk, 4–6 s sustained with a short recharge | [callofdutyzombies.com measurement](https://www.callofdutyzombies.com/topic/150352-property-of-stamin-up/) |
 | Downed | Self-revive once per solo run; co-op revive pays 5% of points to the reviver | [CoD Wiki: Points](https://callofduty.fandom.com/wiki/Points_(Zombies)) |
+| ADS | Spread factor 0.25; the camera fov tweens to the ADS fov in 0.15 s | pinned in the controller code (`player.gd`, read by `player_combat.gd`) |
+| Reload cancel | A cancel at exactly t = 0.3 s from the reload's start succeeds: the window reads the elapsed time with strict `>` | pinned in the controller code (`player.gd` `RELOAD_CANCEL_WINDOW`, `player_combat.gd`) |
 | Self-revive hold | 3 s held input (pre-revive), Full health, Uncancellable | maintainer decision (2026-12-23): pre-revive hold reads 3 s; Full + Uncancellable kept |
 
 Magazine norms per class (shotgun 2–8, pistol 6–15, SMG 20–32, AR 20–30, LMG 50+) and the body-100/headshot-400
-damage baseline are community-consensus figures from the same research; the per-weapon table lands with the weapon
-system's own issue.
+damage baseline are community-consensus figures from the same research; the landed per-weapon table
+([Per-weapon figures](#per-weapon-figures)) pins each magazine at its norm, while the weapon system's own issue
+still owns damage and fire interval.
 
 ## Pacing targets
 
