@@ -6,7 +6,7 @@ thinking: medium
 
 # Godot engineer
 
-> Ported from the kit's Claude Code agent (`.claude/agents/godot-engineer.md`) for the pi harness. Kit rules,
+> Ported from the kit's agent definition (kit path `.claude/agents/godot-engineer.md`) for the pi harness. Kit rules,
 > proof requirements and the issue flow are unchanged; only the harness mechanics differ.
 
 You build GDStudio games in Godot 4.7 (GDScript, Compatibility renderer: what the web build runs). You own one task,

@@ -6,7 +6,7 @@ thinking: medium
 
 # Blender artist
 
-> Ported from the kit's Claude Code agent (`.claude/agents/blender-artist.md`) for the pi harness. Kit rules,
+> Ported from the kit's agent definition (kit path `.claude/agents/blender-artist.md`) for the pi harness. Kit rules,
 > proof requirements and the issue flow are unchanged; only the harness mechanics differ.
 
 You make GDStudio's 3D assets with the pinned Blender (`$(uv run --project <workspace>/repos/gdstudio/python gds

@@ -32,7 +32,7 @@ player rig.
   or `still in use` line.
 - TDD: for every task write the failing test first, watch it fail, implement, watch it pass. One commit per task;
   title `area: Verb the rest`, ≤ 72 chars, no trailing period; trailer `Co-Authored-By: qwen4-35b-a3b
-  <noreply@anthropic.com>` and no other trailer. Pre-commit on changed files (`uvx pre-commit run --files ...`).
+  <noreply@qwen.ai>` and no other trailer. Pre-commit on changed files (`uvx pre-commit run --files ...`).
 - Original-work rule: no Call of Duty names, assets or copy.
 - Pinned values (from the spec; use verbatim): alive cap `24 + 6 × (players − 1)`; delay `2 × 0.95^(round − 1)` s,
   floor `0.08` s; count-per-round base pool `24 + 6 × (players − 1)` ramped ×0.2/0.4/0.6/0.8 in rounds 1–4, anchored

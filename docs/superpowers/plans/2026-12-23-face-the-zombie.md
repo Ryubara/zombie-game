@@ -41,4 +41,4 @@ reworked in `test_zombie_melee.gd`, which assumed the never-rotating zombie):
 failures, no `leaked at exit` / `still in use` lines.
 
 **Constraints:** never push or open a PR; `game/addons/gdUnit4` is never committed or deleted;
-commit titles `area: Verb the rest`, trailer `Co-Authored-By: qwen4-35b-a3b <noreply@anthropic.com>`.
+commit titles `area: Verb the rest`, trailer `Co-Authored-By: qwen4-35b-a3b <noreply@qwen.ai>`.

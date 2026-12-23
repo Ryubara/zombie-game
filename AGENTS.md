@@ -52,8 +52,8 @@ from it (`uv run --with pyyaml python .github/scripts/groundwork.py render`): ed
 - Title `area: Verb the rest`, at most 72 characters, present tense, no trailing period. Verbs: Add, Fix, Update,
   Remove, Rebuild, Rework, Improve, Document. Areas: `core`, `gameplay`, `ui`, `net`, `world`, `art`, `audio`,
   `build`, `ci`, `agents`, `docs`, `tests`. A breaking change ends the title with `(BREAKING)`.
-- An agent ends the message with `Co-Authored-By: <model name> <noreply address>` (one of: `noreply@anthropic.com`,
-  `noreply@google.com`, `noreply@openai.com`) and no other trailer. No other e-mail address appears in a message.
+- An agent ends the message with `Co-Authored-By: <model name> <noreply address>` (one of: `noreply@qwen.ai`) and no
+  other trailer. No other e-mail address appears in a message.
 <!-- conventions:end -->
 
 Work happens on branches, one pull request per change, squash-merged; `main` takes no direct pushes. A pull request
