@@ -29,7 +29,8 @@ existing PhantomCameraHost follows a player-attached PhantomCamera3D; `ViewCamer
 - Pinned values (from the spec; use verbatim): walk 4.0 m/s; sprint 6.4 m/s; sprint budget 5.0 s, recharge 1.0× after
     release; weapon move factors pistol/smg 1.0, ar 0.95, lmg 0.8; ADS move factor 0.6; base camera fov 60, ADS fov 48;
     sprint-out tax 0.25 s; health 100, regen delay 4.0 s then 50 hp/s; melee-free (the player has no melee in this
-    issue); interact holds: common 0.4 s, priced 0.5 s, revive 1.5 s; self-revive 10 s, once per solo run.
+    issue); interact holds: common 0.4 s, priced 0.5 s, revive 1.5 s; self-revive 3 s (shortened from 10 s by
+    maintainer decision, 2026-12-23), once per solo run.
 - The player carries one weapon at a time; this issue implements the five classes' data (mag size, reserve, reload base,
     spread, recoil) but not wall-buy (issue #8).
 - Follow the repo's `AGENTS.md` and the kit's godot-engineer page rules (`C:/Users/Noah/Desktop/pi-
@@ -197,7 +198,7 @@ existing PhantomCameraHost follows a player-attached PhantomCamera3D; `ViewCamer
 
 - Produces: `health: float`, signals `damaged(amount: float)`, `downed`, `revived`, `died`; regen after 4.0 s without
     damage at 50 hp/s to 100; health ≤ 0 → `is_downed` (crawl 1.0 m/s, fire and interact blocked); solo self-revive: one
-    10 s hold per run, then `died`.
+    3 s hold per run (shortened from 10 s by maintainer decision, 2026-12-23), then `died`.
 
 - [ ] **Step 1: Write the failing tests** — damage reduces health and delays regen; after 4.0 s clean, health climbs to
     100; at 0 the player is downed and blocked from fire; the self-revive hold works exactly once and the second down is

@@ -6,7 +6,7 @@ extends RefCounted
 ## zero downs the player: the body crawls at the pinned 1.0 m/s (the movement state's own
 ## crawl flag, never the sprint hold), fire and interact are blocked, and any running reload
 ## or interact clears -- the downed state owns the body (ruling F1). Solo self-revive is one
-## 10 s hold per run; a second down ends the run in death.
+## 3 s hold per run; a second down ends the run in death.
 ##
 ## Damage while downed is ignored: the horde's targeting ignores downed players
 ## (numbers.md), so only the standing player takes damage. The state reads the pinned figures
@@ -72,7 +72,7 @@ func damage(amount: float) -> void:
 		_go_down()
 
 
-## Starts the solo self-revive hold: the pinned 10 s, once per run. Returns false while the
+## Starts the solo self-revive hold: the pinned 3 s, once per run. Returns false while the
 ## player stands, the hold already runs, or the run has spent its only revive.
 func begin_self_revive() -> bool:
 	if not _downed or _self_revive_used or _self_reviving:
