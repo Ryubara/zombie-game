@@ -81,6 +81,8 @@ var _pool := 0
 var _alive := 0
 ## Seconds until the next spawn attempt (the round's delay, armed at start_round).
 var _delay_left := 0.0
+## The round's spawns landed so far: the log's index counts up, never the field's regress.
+var _spawned_this_round := 0
 ## Whether a round is running.
 var _running := false
 ## The field's zombies, in spawn order.
@@ -145,6 +147,7 @@ func start_round(starting_round: int) -> void:
 	_running = true
 	spawn_events.clear()
 	spawn_refusals.clear()
+	_spawned_this_round = 0
 	_measure_camps()
 
 
@@ -357,12 +360,13 @@ func _spawn_zombie(volume: Node3D, point: Vector3) -> void:
 	_zombies.append(zombie)
 	_alive += 1
 	_pool -= 1
+	_spawned_this_round += 1
 	spawn_events.append({"position": point, "volume": str(volume.name)})
 	if log_spawns:
 		print(
 			(
 				"SpawnDirector: round %d spawn #%d at %s from %s"
-				% [_round_number, _zombies.size(), point, volume.name]
+				% [_round_number, _spawned_this_round, point, volume.name]
 			)
 		)
 	zombie_spawned.emit(zombie)
