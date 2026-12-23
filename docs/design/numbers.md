@@ -136,6 +136,7 @@ Magazines and reserves are the pinned norms and the pinned 4x; deadnight only in
 | Downed | Self-revive once per solo run; co-op revive pays 5% of points to the reviver | [CoD Wiki: Points](https://callofduty.fandom.com/wiki/Points_(Zombies)) |
 | ADS | Spread factor 0.25; the camera fov tweens to the ADS fov in 0.15 s | pinned in the controller code (`player.gd`, read by `player_combat.gd`) |
 | Reload cancel | A cancel at exactly t = 0.3 s from the reload's start succeeds: the window reads the elapsed time with strict `>` | pinned in the controller code (`player.gd` `RELOAD_CANCEL_WINDOW`, `player_combat.gd`) |
+| Self-revive hold | 3 s held input (pre-revive), Full health, Uncancellable | maintainer decision (2026-12-23): pre-revive hold reads 3 s; Full + Uncancellable kept |
 
 Magazine norms per class (shotgun 2–8, pistol 6–15, SMG 20–32, AR 20–30, LMG 50+) and the body-100/headshot-400
 damage baseline are community-consensus figures from the same research; the landed per-weapon table

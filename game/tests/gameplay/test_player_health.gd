@@ -1,6 +1,6 @@
 # Health, regen and the downed state: damage reduces health and resets the 4.0 s regen delay,
 # after which health climbs at 50 hp/s to the maximum of 100; at zero health the player is
-# downed -- a 1.0 m/s crawl, fire and interact blocked -- and the solo self-revive 10 s hold
+# downed -- a 1.0 m/s crawl, fire and interact blocked -- and the solo self-revive 3 s hold
 # works exactly once per run, the second down being death. Damage cancels a running interact,
 # and going downed clears a running reload and interact whatever the cancel window says: the
 # downed state owns the body (ruling F1).
@@ -104,11 +104,13 @@ func test_health_at_zero_downs_the_player_and_blocks_fire_and_interact() -> void
 
 
 func test_the_solo_self_revive_hold_works_exactly_once_and_the_second_down_is_death() -> void:
+	# The hold reads the pinned 3 s (maintainer decision, 2026-12-23).
+	assert_float(Player.SELF_REVIVE_HOLD).is_equal_approx(3.0, EPS)
 	# The hold is not available while the player stands.
 	assert_bool(health.begin_self_revive()).is_false()
 	health.damage(100.0)
 	assert_bool(health.is_downed).is_true()
-	# The 10 s hold starts only while downed, and a second begin while it runs is refused.
+	# The 3 s hold starts only while downed, and a second begin while it runs is refused.
 	assert_bool(health.begin_self_revive()).is_true()
 	assert_bool(health.begin_self_revive()).is_false()
 	health.tick(Player.SELF_REVIVE_HOLD - TICK)

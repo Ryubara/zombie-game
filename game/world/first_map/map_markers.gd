@@ -1,0 +1,61 @@
+extends Node3D
+## The first map's marker nodes, the ones the later systems read: the spawn director (#7), the
+## door economy (#8) and the HUD (#9) find them here, by their script. No `class_name`: the
+## markers are found by `map_markers.gd`'s collectors, not by a global registry.
+##
+## The four kinds live beside this file, one script each: `SpawnVolume` (an `Area3D` with
+## `gates_to`), `DoorMarker` (a `Node3D` with `cost` and `opens_to`), `Landmark` and
+## `CampPoint` (plain `Node3D`s). A scene node can only carry the primary class of a script
+## file, so each kind needs its own file; this one holds the helpers that read them.
+
+
+## The world-space axis-aligned box of a marker or block: its mesh, or its collision shapes
+## when it has no mesh (a spawn volume is a shape only). Only box-shaped collisions are
+## measured; anything else fails loudly: `push_error` plus a zero-sized sentinel box, which
+## callers must never read as a real (empty) footprint — a shape-less node measured here
+## would otherwise pass every intersection test vacuously.
+static func world_aabb(node: Node3D) -> AABB:
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh:
+			return mesh_instance.global_transform * mesh_instance.mesh.get_aabb()
+	for child in node.get_children():
+		if child is CollisionShape3D:
+			var shape := (child as CollisionShape3D).shape
+			if shape is BoxShape3D:
+				var size: Vector3 = (shape as BoxShape3D).size
+				return child.global_transform * AABB(-size / 2.0, size)
+	push_error(
+		"map_markers.world_aabb: %s has no mesh and no BoxShape3D collision child" % str(node.name)
+	)
+	return AABB()
+
+
+## Every DoorMarker under `root`, in tree order.
+static func door_markers(root: Node) -> Array[Node]:
+	return _with_script(root, preload("res://world/first_map/door_marker.gd"))
+
+
+## Every SpawnVolume under `root`, in tree order.
+static func spawn_volumes(root: Node) -> Array[Node]:
+	return _with_script(root, preload("res://world/first_map/spawn_volume.gd"))
+
+
+## Every Landmark under `root`, in tree order.
+static func landmarks(root: Node) -> Array[Node]:
+	return _with_script(root, preload("res://world/first_map/landmark.gd"))
+
+
+## Every CampPoint under `root`, in tree order.
+static func camp_points(root: Node) -> Array[Node]:
+	return _with_script(root, preload("res://world/first_map/camp_point.gd"))
+
+
+static func _with_script(root: Node, script: Script) -> Array[Node]:
+	var found: Array[Node] = []
+	var every: Array[Node] = [root]
+	every.append_array(root.find_children("*", "Node", true, false))
+	for node in every:
+		if node.get_script() == script:
+			found.append(node)
+	return found

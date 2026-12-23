@@ -1,0 +1,16 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://tools/capture/kiting_slip.gd" id="1_tour"]
+[ext_resource type="PackedScene" path="res://world/first_map/first_map.tscn" id="2_map"]
+[ext_resource type="PackedScene" path="res://world/lighting/daylight.tscn" id="3_day"]
+
+[node name="KiteSlipTour" type="Node"]
+script = ExtResource("1_tour")
+
+[node name="Map" parent="." instance=ExtResource("2_map")]
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 65.0
+
+[node name="Daylight" parent="." instance=ExtResource("3_day")]
