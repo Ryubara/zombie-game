@@ -60,14 +60,19 @@ func _room_floor(room: Node) -> AABB:
 
 
 ## Every solid block in the map except the walkable floors: walls, arcs, the loop core,
-## the choke stubs and the hidden-route baffles (the choke test's solid set).
+## the choke stubs and the hidden-route baffles (the choke test's solid set). A Ring
+## child counts as a floor segment only when its top face sits at floor level (issue
+## #20's narrowing of the whole-Ring-subtree exclusion).
 func _solid_aabbs() -> Array[AABB]:
 	var found: Array[AABB] = []
 	var ring := _map.get_node("Ring")
 	for node in _map.find_children("*", "MeshInstance3D", true, false):
-		if str(node.name).begins_with("Floor") or (node as Node).get_parent() == ring:
+		if str(node.name).begins_with("Floor"):
 			continue
-		found.append(MARKERS.world_aabb(node))
+		var aabb := MARKERS.world_aabb(node)
+		if (node as Node).get_parent() == ring and MARKERS.is_floor_block(node):
+			continue
+		found.append(aabb)
 	return found
 
 

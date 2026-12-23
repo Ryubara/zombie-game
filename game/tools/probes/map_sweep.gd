@@ -2,14 +2,13 @@
 ## and spawn-volume checks, run headless against the finished scene (docs/design/map.md,
 ## Out of bounds: "Door-skips and out-of-bounds sweeps run against the finished
 ## blockout, before any props land"). The same checks back the capture tour in
-## `tools/capture/map_sweep_tour.gd`.
+## `tools/capture/map_sweep_tour.gd`. It reads the scene's own geometry (the same
+## `world_aabb` measurement the world tests use), prints one line per finding plus a
+## summary and a JSON line, and exits 1 when a finding is a scene fix. It lives in
+## tools/, which the export leaves out, and nothing in the game refers to it.
 ##
 ## Run it with the kit, from the repository root:
 ##   gds godot -- --headless --path game -s res://tools/probes/map_sweep.gd
-## It reads the scene's own geometry (the same `world_aabb` measurement the world tests
-## use), prints one line per finding plus a summary and a JSON line, and exits 1 when a
-## finding is a scene fix. It lives in tools/, which the export leaves out, and nothing
-## in the game refers to it.
 extends SceneTree
 
 const MAP_SCENE := "res://world/first_map/first_map.tscn"
@@ -47,8 +46,7 @@ const CAMP_CELL_REACH_M := 0.5
 const TOLERANCE_M := 0.001
 
 ## The findings kinds: a scene fix is repaired in the scene before the commit; a design
-## question is filed as an issue (it is a question about the design, not a fault of the
-## geometry); an advisory is reported honestly and left to the task that owns it.
+## question is filed as an issue; an advisory is reported honestly, owned by its task.
 const KIND_SCENE_FIX := "scene-fix"
 const KIND_DESIGN_QUESTION := "design-question"
 const KIND_ADVISORY := "advisory"
@@ -56,9 +54,8 @@ const KIND_ADVISORY := "advisory"
 var _map: Node3D
 
 
-## The sweep: every check on `map`, as one finding Dictionary each, in run order.
-## Pure scene-graph geometry — no physics, no tree needed — so the capture tour runs
-## the same checks on the same scene and films what was swept.
+## The sweep: every check on `map`, as one finding Dictionary each, in run order. Pure
+## scene-graph geometry, so the capture tour runs the same checks and films the sweep.
 static func sweep(map: Node3D) -> Array[Dictionary]:
 	var findings: Array[Dictionary] = []
 	var grid := _build_grid(map)
@@ -138,7 +135,8 @@ static func _build_grid(map: Node3D) -> Dictionary:
 		return {}
 	var ring_floors: Array[AABB] = []
 	for segment in ring.get_children():
-		ring_floors.append(MARKERS.world_aabb(segment))
+		if MARKERS.is_floor_block(segment):
+			ring_floors.append(MARKERS.world_aabb(segment))
 	var rooms: Array[Node] = []
 	var room_floors: Array[AABB] = []
 	for room in rooms_node.get_children():
@@ -152,16 +150,18 @@ static func _build_grid(map: Node3D) -> Dictionary:
 			push_error("map_sweep: %s has no floor" % str(room.name))
 			return {}
 		room_floors.append(MARKERS.world_aabb(floor_node))
-	# Every solid is every meshed block except the floors: walls, arcs, the loop core,
-	# the choke stubs and the hidden-route baffles (the choke test's solid set).
+	# Every solid is every meshed block except the floors (the choke test's solid set).
+	# A Ring child is excluded only when it is a floor segment (issue #20's narrowing).
 	var solids: Array[AABB] = []
 	for node in map.find_children("*", "MeshInstance3D", true, false):
-		if str(node.name).begins_with("Floor") or (node as Node).get_parent() == ring:
+		if str(node.name).begins_with("Floor"):
 			continue
 		var aabb := MARKERS.world_aabb(node)
 		if aabb.size == Vector3.ZERO:
 			push_error("map_sweep: %s has no measurable box" % str(node.name))
 			return {}
+		if (node as Node).get_parent() == ring and MARKERS.is_floor_block(node):
+			continue
 		solids.append(aabb)
 	var walkable := PackedByteArray()
 	var body_ok := PackedByteArray()
