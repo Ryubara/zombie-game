@@ -1,3 +1,4 @@
+# On the clock: the round-end beat defers in seconds, not ticks.
 # The issue's done-bar on the real first map (Ryubara/zombie-game#8): a solo round loop
 # played headlessly from round 1 to round 10 — every round's zombies landed and killed, the
 # points table paying from the landed hits, a wall weapon (the SMG at its roster price) bought

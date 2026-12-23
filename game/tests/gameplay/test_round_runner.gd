@@ -1,3 +1,4 @@
+# On the clock: the round-end beat defers in seconds, not ticks.
 # The session orchestrator of issue #8 on the real first map: the round loop advances on the
 # director's round_complete with the round-end beat, the points table pays from the zombies'
 # landed hits, the ledger spends on purchases and on completed priced interacts, and the
