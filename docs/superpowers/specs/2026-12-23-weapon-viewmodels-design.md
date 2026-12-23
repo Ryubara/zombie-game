@@ -1,7 +1,7 @@
 # Weapon view models — design (2026-12-23)
 
-**Status:** draft awaiting the maintainer's approval; the implementing lane commits this file into the repo
-(`docs/superpowers/specs/`) by path as its first commit. The three builder-check questions are answered
+**Status:** approved by the maintainer (session 9); committed into the repo by the implementing lane as its
+first commit. The three builder-check questions are answered
 (maintainer, session 9) and folded in below.
 **Origin:** the maintainer's playtest direction (2026-12-23): "take influence from Dead Night's 3D weapon models
 and train our agents to design weapons like that" — confirmed as first-person view models, capability-first.

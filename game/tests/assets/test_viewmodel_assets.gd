@@ -14,7 +14,6 @@ const TOL_SOCKET := 0.002
 ## reference's budget table, the palette cells its class pins (viewmodel_lib.PALETTE's
 ## indices), the drawn bounds and the socket positions, all in Godot space as the
 ## measure script reports them.
-## positions, all in Godot space as the measure script reports them.
 const MODELS := {
 	"res://assets/weapons/pistol/pistol.glb":
 	{
