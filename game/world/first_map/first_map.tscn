@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://world/blocks/proto_block.tscn" id="blk"]
 [ext_resource type="Material" path="res://assets/materials/prototype/prototype_floor.tres" id="floor"]
@@ -7,9 +7,13 @@
 [ext_resource type="Script" path="res://world/first_map/spawn_volume.gd" id="spawn"]
 [ext_resource type="Script" path="res://world/first_map/landmark.gd" id="landmark"]
 [ext_resource type="Script" path="res://world/first_map/camp_point.gd" id="camp"]
+[ext_resource type="Script" path="res://world/first_map/escape_gate.gd" id="gate"]
 
 [sub_resource type="BoxShape3D" id="spawn_box"]
 size = Vector3(6, 4, 6)
+
+[sub_resource type="BoxShape3D" id="gate_box"]
+size = Vector3(1.5, 4, 1.5)
 
 [node name="FirstMap" type="Node3D"]
 
@@ -600,6 +604,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 0, -17.75)
 [node name="Waypoint4" type="Node3D" parent="Rooms/RoomNorthWest/EmergencyRoute"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 0, -17.75)
 
+; The gap's player re-entry gate (issue #14's ruling, #20): it senses characters but never
+; physically blocks, so the gap stays a physical opening and zombies keep both directions.
+; While the room's door is unbought, a Player-group body crossing inward is stopped at the
+; gap's outer face; a bought door carries the player both ways. See escape_gate.gd.
+[node name="EscapeGate" type="Area3D" parent="Rooms/RoomNorthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.75, 2, -17.75)
+; SENSORS on the layer, characters on the mask, as `core/physics_layers/physics_layers.gd`
+; names them: no character's mask lists SENSORS, so the gate blocks nobody physically.
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("gate")
+door = NodePath("../Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rooms/RoomNorthWest/EscapeGate"]
+shape = SubResource("gate_box")
+
 [node name="ChokeDoorNorthEast" type="Node3D" parent="Rooms/RoomNorthEast" groups=["ChokeCorridor"]]
 metadata/clear_width_m = 1.5
 
@@ -627,6 +647,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, -17.75)
 
 [node name="Waypoint4" type="Node3D" parent="Rooms/RoomNorthEast/EmergencyRoute"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -17.75)
+
+; This room's player re-entry gate at the gap (RoomNorthWest/EscapeGate carries the note).
+[node name="EscapeGate" type="Area3D" parent="Rooms/RoomNorthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.75, 2, -17.75)
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("gate")
+door = NodePath("../Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rooms/RoomNorthEast/EscapeGate"]
+shape = SubResource("gate_box")
 
 [node name="ChokeDoorSouthWest" type="Node3D" parent="Rooms/RoomSouthWest" groups=["ChokeCorridor"]]
 metadata/clear_width_m = 1.5
@@ -656,6 +687,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 0, 17.75)
 [node name="Waypoint4" type="Node3D" parent="Rooms/RoomSouthWest/EmergencyRoute"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 0, 17.75)
 
+; This room's player re-entry gate at the gap (RoomNorthWest/EscapeGate carries the note).
+[node name="EscapeGate" type="Area3D" parent="Rooms/RoomSouthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.75, 2, 17.75)
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("gate")
+door = NodePath("../Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rooms/RoomSouthWest/EscapeGate"]
+shape = SubResource("gate_box")
+
 [node name="ChokeDoorSouthEast" type="Node3D" parent="Rooms/RoomSouthEast" groups=["ChokeCorridor"]]
 metadata/clear_width_m = 1.5
 
@@ -683,3 +725,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 17.75)
 
 [node name="Waypoint4" type="Node3D" parent="Rooms/RoomSouthEast/EmergencyRoute"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, 17.75)
+
+; This room's player re-entry gate at the gap (RoomNorthWest/EscapeGate carries the note).
+[node name="EscapeGate" type="Area3D" parent="Rooms/RoomSouthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.75, 2, 17.75)
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("gate")
+door = NodePath("../Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rooms/RoomSouthEast/EscapeGate"]
+shape = SubResource("gate_box")

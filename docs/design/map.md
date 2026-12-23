@@ -38,6 +38,11 @@ camp viable) — but a one-zombie choke with opposing spawns is what kills high-
 have a choke as its *only* exit. Every campable room gets a second, less comfortable escape route; the emergency
 bypass is part of the room's design, not an add-on.
 
+Escape gaps are exits, not entrances, for the player: a player may leave a camp room through its gap, but cannot
+re-enter one without the priced door — the gap carries a sensor that stops player re-entry while the door is
+unbought (coordinator ruling 2026-12-23, issue #14). The gap itself stays a physical opening: the sensor never
+physically blocks anyone, and what the horde does at a gap belongs to the spawn director (#7).
+
 ## Doors and pacing
 
 Doors cost round currency and compete with guns and upgrades — this is the pacing engine: kill-farm time converts
