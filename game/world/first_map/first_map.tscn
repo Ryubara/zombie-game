@@ -1,0 +1,680 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://world/blocks/proto_block.tscn" id="blk"]
+[ext_resource type="Material" path="res://assets/materials/prototype/prototype_floor.tres" id="floor"]
+[ext_resource type="Material" path="res://assets/materials/prototype/prototype_wall.tres" id="wall"]
+[ext_resource type="Script" path="res://world/first_map/door_marker.gd" id="door"]
+[ext_resource type="Script" path="res://world/first_map/spawn_volume.gd" id="spawn"]
+[ext_resource type="Script" path="res://world/first_map/landmark.gd" id="landmark"]
+[ext_resource type="Script" path="res://world/first_map/camp_point.gd" id="camp"]
+
+[sub_resource type="BoxShape3D" id="spawn_box"]
+size = Vector3(6, 4, 6)
+
+[node name="FirstMap" type="Node3D"]
+
+[node name="Ring" type="Node3D" parent="."]
+
+[node name="RingNorth" parent="Ring" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -27)
+size = Vector3(60, 1, 6)
+material = ExtResource("floor")
+
+[node name="RingEast" parent="Ring" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, -0.5, 0)
+size = Vector3(6, 1, 48)
+material = ExtResource("floor")
+
+[node name="RingSouth" parent="Ring" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 27)
+size = Vector3(60, 1, 6)
+material = ExtResource("floor")
+
+[node name="RingWest" parent="Ring" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, -0.5, 0)
+size = Vector3(6, 1, 48)
+material = ExtResource("floor")
+
+[node name="Rooms" type="Node3D" parent="."]
+
+[node name="RoomNorthWest" type="Node3D" parent="Rooms" groups=["CampRoom"]]
+
+[node name="Floor" parent="Rooms/RoomNorthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -0.5, -12)
+size = Vector3(24, 1, 24)
+material = ExtResource("floor")
+
+[node name="WallNorth" parent="Rooms/RoomNorthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 2, -23.5)
+size = Vector3(11, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallNorth2" parent="Rooms/RoomNorthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2, -23.5)
+size = Vector3(11, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallWestA" parent="Rooms/RoomNorthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 2, -21.25)
+size = Vector3(1, 4, 5.5)
+material = ExtResource("wall")
+
+[node name="WallWestB" parent="Rooms/RoomNorthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 2, -8.5)
+size = Vector3(1, 4, 17)
+material = ExtResource("wall")
+
+[node name="WallEast" parent="Rooms/RoomNorthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 2, -12)
+size = Vector3(1, 4, 24)
+material = ExtResource("wall")
+
+[node name="WallSouth" parent="Rooms/RoomNorthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2, -0.5)
+size = Vector3(24, 4, 1)
+material = ExtResource("wall")
+
+[node name="Door" type="Node3D" parent="Rooms/RoomNorthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -23.5)
+script = ExtResource("door")
+cost = 500
+opens_to = NodePath("..")
+
+[node name="Landmark" type="Node3D" parent="Rooms/RoomNorthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -16)
+script = ExtResource("landmark")
+
+[node name="CampPoint" type="Node3D" parent="Rooms/RoomNorthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -8)
+script = ExtResource("camp")
+
+; The arena's middle: the second landmark of the room, visible from the camp point inside
+; the arena ring (docs/design/map.md, Landmarks).
+[node name="Landmark2" type="Node3D" parent="Rooms/RoomNorthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -12)
+script = ExtResource("landmark")
+
+; One geometry-hidden spawn route per camp area (docs/design/map.md, Doors): the horde
+; arrives through the priced door and reaches the camp area by a corridor the camp point
+; cannot see into. The route hugs the arena ring's outside: the north strip behind the
+; ring's north stubs, the west strip behind its west stub, ending at the ring's
+; south-west corner, 4.95 m from the camp point.
+[node name="HiddenRoute" type="Node3D" parent="Rooms/RoomNorthWest"]
+
+[node name="Waypoint1" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -23.5)
+
+[node name="Waypoint2" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -23)
+
+[node name="Waypoint3" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -23)
+
+[node name="Waypoint4" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -4.5)
+
+[node name="Waypoint5" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0, -4.5)
+
+[node name="RoomNorthEast" type="Node3D" parent="Rooms" groups=["CampRoom"]]
+
+[node name="Floor" parent="Rooms/RoomNorthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.5, -12)
+size = Vector3(24, 1, 24)
+material = ExtResource("floor")
+
+[node name="WallNorth" parent="Rooms/RoomNorthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2, -23.5)
+size = Vector3(11, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallNorth2" parent="Rooms/RoomNorthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 2, -23.5)
+size = Vector3(11, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallWest" parent="Rooms/RoomNorthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 2, -12)
+size = Vector3(1, 4, 24)
+material = ExtResource("wall")
+
+[node name="WallEastA" parent="Rooms/RoomNorthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 2, -21.25)
+size = Vector3(1, 4, 5.5)
+material = ExtResource("wall")
+
+[node name="WallEastB" parent="Rooms/RoomNorthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 2, -8.5)
+size = Vector3(1, 4, 17)
+material = ExtResource("wall")
+
+[node name="WallSouth" parent="Rooms/RoomNorthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2, -0.5)
+size = Vector3(24, 4, 1)
+material = ExtResource("wall")
+
+[node name="Door" type="Node3D" parent="Rooms/RoomNorthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -23.5)
+script = ExtResource("door")
+cost = 600
+opens_to = NodePath("..")
+
+[node name="Landmark" type="Node3D" parent="Rooms/RoomNorthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -16)
+script = ExtResource("landmark")
+
+[node name="CampPoint" type="Node3D" parent="Rooms/RoomNorthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -8)
+script = ExtResource("camp")
+
+; The room's only interior geometry: one baffle segment standing between the camp point
+; and the hidden route's end, so the route's approach to the camp stays out of sight
+; (docs/design/map.md, Doors: "Geometry may hide one spawn route per area"). It clears
+; every perimeter edge line, the door's choke and the EmergencyRoute.
+[node name="Baffle1" parent="Rooms/RoomNorthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2, -13)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+; The second landmark of the room, on the open floor west of the camp point.
+[node name="Landmark2" type="Node3D" parent="Rooms/RoomNorthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -16)
+script = ExtResource("landmark")
+
+; One geometry-hidden spawn route per camp area (docs/design/map.md, Doors): the horde
+; arrives through the priced door, slips south-west along the room's west side and ends
+; 6 m from the camp point on the baffle's far side, out of the camp's sight.
+[node name="HiddenRoute" type="Node3D" parent="Rooms/RoomNorthEast"]
+
+[node name="Waypoint1" type="Node3D" parent="Rooms/RoomNorthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -23.5)
+
+[node name="Waypoint2" type="Node3D" parent="Rooms/RoomNorthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -20)
+
+[node name="Waypoint3" type="Node3D" parent="Rooms/RoomNorthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -16)
+
+[node name="Waypoint4" type="Node3D" parent="Rooms/RoomNorthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -14)
+
+[node name="RoomSouthWest" type="Node3D" parent="Rooms" groups=["CampRoom"]]
+
+[node name="Floor" parent="Rooms/RoomSouthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -0.5, 12)
+size = Vector3(24, 1, 24)
+material = ExtResource("floor")
+
+[node name="WallNorth" parent="Rooms/RoomSouthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2, 0.5)
+size = Vector3(24, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallWestA" parent="Rooms/RoomSouthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 2, 8.5)
+size = Vector3(1, 4, 17)
+material = ExtResource("wall")
+
+[node name="WallWestB" parent="Rooms/RoomSouthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 2, 21.25)
+size = Vector3(1, 4, 5.5)
+material = ExtResource("wall")
+
+[node name="WallEast" parent="Rooms/RoomSouthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 2, 12)
+size = Vector3(1, 4, 24)
+material = ExtResource("wall")
+
+[node name="WallSouth" parent="Rooms/RoomSouthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 2, 23.5)
+size = Vector3(11, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallSouth2" parent="Rooms/RoomSouthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2, 23.5)
+size = Vector3(11, 4, 1)
+material = ExtResource("wall")
+
+[node name="Door" type="Node3D" parent="Rooms/RoomSouthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 23.5)
+script = ExtResource("door")
+cost = 700
+opens_to = NodePath("..")
+
+[node name="Landmark" type="Node3D" parent="Rooms/RoomSouthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 16)
+script = ExtResource("landmark")
+
+[node name="CampPoint" type="Node3D" parent="Rooms/RoomSouthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, 5)
+script = ExtResource("camp")
+
+; One geometry-hidden spawn route per camp area (docs/design/map.md, Doors): the horde
+; arrives through the priced door, runs the room's east side behind the crescent's east
+; arcs, crosses the crescent's open interior and ends 4.6 m from the camp point. The arc
+; segments block every sample past the mouth reach from the camp point's eye.
+[node name="HiddenRoute" type="Node3D" parent="Rooms/RoomSouthWest"]
+
+[node name="Waypoint1" type="Node3D" parent="Rooms/RoomSouthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 23.5)
+
+[node name="Waypoint2" type="Node3D" parent="Rooms/RoomSouthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 23.5)
+
+[node name="Waypoint3" type="Node3D" parent="Rooms/RoomSouthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 23)
+
+[node name="Waypoint4" type="Node3D" parent="Rooms/RoomSouthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, 22.5)
+
+[node name="Waypoint5" type="Node3D" parent="Rooms/RoomSouthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 22.5)
+
+[node name="Waypoint6" type="Node3D" parent="Rooms/RoomSouthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 10)
+
+[node name="Waypoint7" type="Node3D" parent="Rooms/RoomSouthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0, 10)
+
+[node name="Waypoint8" type="Node3D" parent="Rooms/RoomSouthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 8.5)
+
+[node name="RoomSouthEast" type="Node3D" parent="Rooms" groups=["CampRoom"]]
+
+[node name="Floor" parent="Rooms/RoomSouthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.5, 12)
+size = Vector3(24, 1, 24)
+material = ExtResource("floor")
+
+[node name="WallNorth" parent="Rooms/RoomSouthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2, 0.5)
+size = Vector3(24, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallWest" parent="Rooms/RoomSouthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 2, 12)
+size = Vector3(1, 4, 24)
+material = ExtResource("wall")
+
+[node name="WallEastA" parent="Rooms/RoomSouthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 2, 8.5)
+size = Vector3(1, 4, 17)
+material = ExtResource("wall")
+
+[node name="WallEastB" parent="Rooms/RoomSouthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 2, 21.25)
+size = Vector3(1, 4, 5.5)
+material = ExtResource("wall")
+
+[node name="WallSouth" parent="Rooms/RoomSouthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2, 23.5)
+size = Vector3(11, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallSouth2" parent="Rooms/RoomSouthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 2, 23.5)
+size = Vector3(11, 4, 1)
+material = ExtResource("wall")
+
+[node name="Door" type="Node3D" parent="Rooms/RoomSouthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 23.5)
+script = ExtResource("door")
+cost = 750
+opens_to = NodePath("..")
+
+[node name="Landmark" type="Node3D" parent="Rooms/RoomSouthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 20.5)
+script = ExtResource("landmark")
+
+[node name="CampPoint" type="Node3D" parent="Rooms/RoomSouthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 2.5)
+script = ExtResource("camp")
+
+; The room's only interior geometry: one baffle segment screening the strip north of the
+; LoopPath core from the camp point, so the route's last leg stays out of sight (docs/
+; design/map.md, Doors: "Geometry may hide one spawn route per area"). It clears every
+; perimeter edge line, the door's choke and the EmergencyRoute.
+[node name="Baffle1" parent="Rooms/RoomSouthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 2, 3)
+size = Vector3(1, 4, 4)
+material = ExtResource("wall")
+
+; One geometry-hidden spawn route per camp area (docs/design/map.md, Doors): the horde
+; arrives through the priced door, loops the room's west side — the south strip and the
+; west corridor, both shadowed by the LoopPath core — and ends 7.8 m from the camp point
+; on the strip north of the core, behind the baffle.
+[node name="HiddenRoute" type="Node3D" parent="Rooms/RoomSouthEast"]
+
+[node name="Waypoint1" type="Node3D" parent="Rooms/RoomSouthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 23.5)
+
+[node name="Waypoint2" type="Node3D" parent="Rooms/RoomSouthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 22)
+
+[node name="Waypoint3" type="Node3D" parent="Rooms/RoomSouthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 22)
+
+[node name="Waypoint4" type="Node3D" parent="Rooms/RoomSouthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 3)
+
+[node name="Waypoint5" type="Node3D" parent="Rooms/RoomSouthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 0, 3)
+
+; Eight spawn volumes on the outer faces of the north/south ring strips, two per door:
+; a zone opens when its door opens (docs/design/map.md, Spawns). The plan's "one per
+; ring segment" is unsatisfiable as written — all four doors sit on the north/south
+; faces and the ~13 m pathing bound puts no volume within reach of the east/west faces
+; (maintainer ruling 2026-12-23; a later task may add east/west doors or rule the
+; distribution). The bound is a search radius, NOT a walkability promise: #7 must not
+; assume volume-to-door is walkable within it. Each box clears every floor and wall by
+; at least 0.5 m (pinned); the built clearance is 1.0 m.
+[node name="SpawnVolumes" type="Node3D" parent="."]
+
+[node name="SpawnVolumeNorthWestA" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2, -34)
+script = ExtResource("spawn")
+gates_to = NodePath("../../Rooms/RoomNorthWest/Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeNorthWestA"]
+shape = SubResource("spawn_box")
+
+[node name="SpawnVolumeNorthWestB" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2, -34)
+script = ExtResource("spawn")
+gates_to = NodePath("../../Rooms/RoomNorthWest/Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeNorthWestB"]
+shape = SubResource("spawn_box")
+
+[node name="SpawnVolumeNorthEastA" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2, -34)
+script = ExtResource("spawn")
+gates_to = NodePath("../../Rooms/RoomNorthEast/Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeNorthEastA"]
+shape = SubResource("spawn_box")
+
+[node name="SpawnVolumeNorthEastB" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2, -34)
+script = ExtResource("spawn")
+gates_to = NodePath("../../Rooms/RoomNorthEast/Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeNorthEastB"]
+shape = SubResource("spawn_box")
+
+[node name="SpawnVolumeSouthWestA" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2, 34)
+script = ExtResource("spawn")
+gates_to = NodePath("../../Rooms/RoomSouthWest/Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeSouthWestA"]
+shape = SubResource("spawn_box")
+
+[node name="SpawnVolumeSouthWestB" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2, 34)
+script = ExtResource("spawn")
+gates_to = NodePath("../../Rooms/RoomSouthWest/Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeSouthWestB"]
+shape = SubResource("spawn_box")
+
+[node name="SpawnVolumeSouthEastA" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2, 34)
+script = ExtResource("spawn")
+gates_to = NodePath("../../Rooms/RoomSouthEast/Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeSouthEastA"]
+shape = SubResource("spawn_box")
+
+[node name="SpawnVolumeSouthEastB" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2, 34)
+script = ExtResource("spawn")
+gates_to = NodePath("../../Rooms/RoomSouthEast/Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeSouthEastB"]
+shape = SubResource("spawn_box")
+
+[node name="CircleArena" type="Node3D" parent="Rooms/RoomNorthWest"]
+[node name="WallNorthA" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.25, 2, -20.5)
+size = Vector3(2.5, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallNorthB" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 2, -20.5)
+size = Vector3(2.5, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallSouth" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2, -3.5)
+size = Vector3(7, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallWest" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 2, -12)
+size = Vector3(1, 4, 7)
+material = ExtResource("wall")
+
+[node name="WallEast" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 2, -12)
+size = Vector3(1, 4, 7)
+material = ExtResource("wall")
+
+[node name="WallCornerNW1" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, 0.382683, -19.767767, 2, -17.267767)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallCornerNW2" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, 0.92388, -17.267767, 2, -19.767767)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallCornerNE1" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, 0.92388, -6.732233, 2, -19.767767)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallCornerNE2" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, 0.382683, -4.232233, 2, -17.267767)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallCornerSW1" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(-0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, -0.92388, -17.267767, 2, -4.232233)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallCornerSW2" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(-0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, -0.382683, -19.767767, 2, -6.732233)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallCornerSE1" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(-0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, -0.382683, -4.232233, 2, -6.732233)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallCornerSE2" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
+transform = Transform3D(-0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, -0.92388, -6.732233, 2, -4.232233)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="LoopPath" type="Node3D" parent="Rooms/RoomSouthEast"]
+[node name="Core" parent="Rooms/RoomSouthEast/LoopPath" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2, 12)
+size = Vector3(14, 4, 14)
+material = ExtResource("wall")
+
+[node name="CrescentGaps" type="Node3D" parent="Rooms/RoomSouthWest"]
+[node name="WallArc1Seg1" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(-0.913414, 0, 0.407032, 0, 1, 0, -0.407032, 0, -0.913414, -14.442192, 2, 17.480483)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc1Seg2" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(-0.669051, 0, 0.743217, 0, 1, 0, -0.743217, 0, -0.669051, -16.459302, 2, 16.014303)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc1Seg3" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(-0.309119, 0, 0.951023, 0, 1, 0, -0.951023, 0, -0.309119, -17.706139, 2, 13.854717)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc1Seg4" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(0.104207, 0, 0.994556, 0, 1, 0, -0.994556, 0, 0.104207, -17.967334, 2, 11.374758)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc2Seg1" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(0.809207, 0, 0.587524, 0, 1, 0, -0.587524, 0, 0.809207, -15.525142, 2, 7.144758)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc2Seg2" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(0.97817, 0, 0.207806, 0, 1, 0, -0.207806, 0, 0.97817, -13.246838, 2, 6.13098)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc2Seg3" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(0.97817, 0, -0.207806, 0, 1, 0, 0.207806, 0, 0.97817, -10.753162, 2, 6.13098)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc2Seg4" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(0.809207, 0, -0.587524, 0, 1, 0, 0.587524, 0, 0.809207, -8.474858, 2, 7.144758)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc3Seg1" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(0.104207, 0, -0.994556, 0, 1, 0, 0.994556, 0, 0.104207, -6.032666, 2, 11.374758)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc3Seg2" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(-0.309119, 0, -0.951023, 0, 1, 0, 0.951023, 0, -0.309119, -6.293861, 2, 13.854717)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc3Seg3" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(-0.669051, 0, -0.743217, 0, 1, 0, 0.743217, 0, -0.669051, -7.540698, 2, 16.014303)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallArc3Seg4" parent="Rooms/RoomSouthWest/CrescentGaps" instance=ExtResource("blk")]
+transform = Transform3D(-0.913414, 0, -0.407032, 0, 1, 0, 0.407032, 0, -0.913414, -9.557808, 2, 17.480483)
+size = Vector3(2.6, 4, 1)
+material = ExtResource("wall")
+
+[node name="ChokeDoorNorthWest" type="Node3D" parent="Rooms/RoomNorthWest" groups=["ChokeCorridor"]]
+metadata/clear_width_m = 1.5
+
+[node name="ChokeWallWest" parent="Rooms/RoomNorthWest/ChokeDoorNorthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.875, 2, -22.5)
+size = Vector3(0.25, 4, 1)
+material = ExtResource("wall")
+
+[node name="ChokeWallEast" parent="Rooms/RoomNorthWest/ChokeDoorNorthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.125, 2, -22.5)
+size = Vector3(0.25, 4, 1)
+material = ExtResource("wall")
+
+[node name="EmergencyRoute" type="Node3D" parent="Rooms/RoomNorthWest"]
+metadata/escape_gap_width_m = 1.5
+
+[node name="Waypoint1" type="Node3D" parent="Rooms/RoomNorthWest/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -21)
+
+[node name="Waypoint2" type="Node3D" parent="Rooms/RoomNorthWest/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, -17.75)
+
+[node name="Waypoint3" type="Node3D" parent="Rooms/RoomNorthWest/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 0, -17.75)
+
+[node name="Waypoint4" type="Node3D" parent="Rooms/RoomNorthWest/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 0, -17.75)
+
+[node name="ChokeDoorNorthEast" type="Node3D" parent="Rooms/RoomNorthEast" groups=["ChokeCorridor"]]
+metadata/clear_width_m = 1.5
+
+[node name="ChokeWallWest" parent="Rooms/RoomNorthEast/ChokeDoorNorthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.125, 2, -22.5)
+size = Vector3(0.25, 4, 1)
+material = ExtResource("wall")
+
+[node name="ChokeWallEast" parent="Rooms/RoomNorthEast/ChokeDoorNorthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.875, 2, -22.5)
+size = Vector3(0.25, 4, 1)
+material = ExtResource("wall")
+
+[node name="EmergencyRoute" type="Node3D" parent="Rooms/RoomNorthEast"]
+metadata/escape_gap_width_m = 1.5
+
+[node name="Waypoint1" type="Node3D" parent="Rooms/RoomNorthEast/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -21)
+
+[node name="Waypoint2" type="Node3D" parent="Rooms/RoomNorthEast/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -17.75)
+
+[node name="Waypoint3" type="Node3D" parent="Rooms/RoomNorthEast/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, -17.75)
+
+[node name="Waypoint4" type="Node3D" parent="Rooms/RoomNorthEast/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -17.75)
+
+[node name="ChokeDoorSouthWest" type="Node3D" parent="Rooms/RoomSouthWest" groups=["ChokeCorridor"]]
+metadata/clear_width_m = 1.5
+
+[node name="ChokeWallWest" parent="Rooms/RoomSouthWest/ChokeDoorSouthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.875, 2, 22.5)
+size = Vector3(0.25, 4, 1)
+material = ExtResource("wall")
+
+[node name="ChokeWallEast" parent="Rooms/RoomSouthWest/ChokeDoorSouthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.125, 2, 22.5)
+size = Vector3(0.25, 4, 1)
+material = ExtResource("wall")
+
+[node name="EmergencyRoute" type="Node3D" parent="Rooms/RoomSouthWest"]
+metadata/escape_gap_width_m = 1.5
+
+[node name="Waypoint1" type="Node3D" parent="Rooms/RoomSouthWest/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 21)
+
+[node name="Waypoint2" type="Node3D" parent="Rooms/RoomSouthWest/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, 17.75)
+
+[node name="Waypoint3" type="Node3D" parent="Rooms/RoomSouthWest/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 0, 17.75)
+
+[node name="Waypoint4" type="Node3D" parent="Rooms/RoomSouthWest/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 0, 17.75)
+
+[node name="ChokeDoorSouthEast" type="Node3D" parent="Rooms/RoomSouthEast" groups=["ChokeCorridor"]]
+metadata/clear_width_m = 1.5
+
+[node name="ChokeWallWest" parent="Rooms/RoomSouthEast/ChokeDoorSouthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.125, 2, 22.5)
+size = Vector3(0.25, 4, 1)
+material = ExtResource("wall")
+
+[node name="ChokeWallEast" parent="Rooms/RoomSouthEast/ChokeDoorSouthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.875, 2, 22.5)
+size = Vector3(0.25, 4, 1)
+material = ExtResource("wall")
+
+[node name="EmergencyRoute" type="Node3D" parent="Rooms/RoomSouthEast"]
+metadata/escape_gap_width_m = 1.5
+
+[node name="Waypoint1" type="Node3D" parent="Rooms/RoomSouthEast/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 21)
+
+[node name="Waypoint2" type="Node3D" parent="Rooms/RoomSouthEast/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, 17.75)
+
+[node name="Waypoint3" type="Node3D" parent="Rooms/RoomSouthEast/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 17.75)
+
+[node name="Waypoint4" type="Node3D" parent="Rooms/RoomSouthEast/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, 17.75)
