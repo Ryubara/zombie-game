@@ -4,10 +4,13 @@ extends Node
 ## (Spawns): the alive cap, the per-round count curve and the spawn-delay decay as pure
 ## statics; the round lifecycle and the spawn-point rules on the node. Pinned figures live
 ## here verbatim — the numbers page is their source. Spawn points are the scene's tagged
-## SpawnVolume nodes whose gated door is open (the economy, #8, opens them through
-## open_door); EmergencyRoute tags and escape gaps are never spawn points (coordinator
-## ruling on #14, 2026-12-23: they are exit-only). A candidate is refused inside the
-## player's line of sight (view cone plus an unobstructed ray) or inside a camp loop.
+## SpawnVolume nodes whose gate is open: a DoorMarker gate opens when the economy (#8)
+## buys the door through open_door, while a BoardedWindow gate is open from run start —
+## the window route needs no purchase (docs/design/map.md, Spawns; the maintainer's
+## session-9 ruling on #33: "zombies only enter where a window or board exists").
+## EmergencyRoute tags and escape gaps are never spawn points (coordinator ruling on #14,
+## 2026-12-23: they are exit-only). A candidate is refused inside the player's line of
+## sight (view cone plus an unobstructed ray) or inside a camp loop.
 
 ## Emitted once, when the round's pool is empty and the field is empty: the round is over.
 signal round_complete(round_number: int)
@@ -199,8 +202,9 @@ func _try_spawn() -> bool:
 	return false
 
 
-## The candidate volumes: the tagged spawn volumes under map_root whose gated door is
-## open, the player's zone first when it holds any, shuffled for the draw.
+## The candidate volumes: the tagged spawn volumes under map_root whose gate is open —
+## a bought door or the always-open boarded window — the player's zone first when it
+## holds any, shuffled for the draw.
 func _candidates() -> Array[Node3D]:
 	var found: Array[Node3D] = []
 	if map_root == null:
@@ -208,8 +212,8 @@ func _candidates() -> Array[Node3D]:
 		return found
 	for node in MARKERS.spawn_volumes(map_root):
 		var volume := node as Node3D
-		var door: Node = volume.get_node_or_null(volume.get(&"gates_to"))
-		if door != null and _open_doors.has(door):
+		var gate: Node = volume.get_node_or_null(volume.get(&"gates_to"))
+		if gate != null and _gate_is_open(gate):
 			found.append(volume)
 	if is_instance_valid(player):
 		var zone: Array[Node3D] = []
@@ -226,13 +230,21 @@ func _candidates() -> Array[Node3D]:
 	return found
 
 
-## Whether the volume's gated door opens to the room that holds the player: the player's
-## zone (docs/design/map.md, Spawns: volumes are chosen within the player's zone).
+## Whether a volume's gate is open: a boarded window's route is open from run start (the
+## dead enter where a window or board exists — docs/design/map.md, Doors; no purchase
+## gates it), a door's zone opens only when the economy buys it.
+func _gate_is_open(gate: Node) -> bool:
+	return _open_doors.has(gate) or MARKERS.is_boarded_window(gate)
+
+
+## Whether the volume's gate opens to the room that holds the player: the player's
+## zone (docs/design/map.md, Spawns: volumes are chosen within the player's zone). The
+## gate is a DoorMarker or a BoardedWindow; both name their room through `opens_to`.
 func _volume_in_players_zone(volume: Node3D) -> bool:
-	var door: Node = volume.get_node_or_null(volume.get(&"gates_to"))
-	if door == null:
+	var gate: Node = volume.get_node_or_null(volume.get(&"gates_to"))
+	if gate == null:
 		return false
-	var room: Node = door.get_node_or_null(door.get(&"opens_to"))
+	var room: Node = gate.get_node_or_null(gate.get(&"opens_to"))
 	if room == null or not (room is Node3D):
 		return false
 	var aabb := _room_floor_aabb(room as Node3D)

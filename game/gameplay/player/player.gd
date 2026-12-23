@@ -55,6 +55,15 @@ const SELF_REVIVE_HOLD := 3.0
 ## The group the damage entry watches: every Zombie joins it in its `_init`, and the rig
 ## connects each member's landed swing as it appears (issue #12).
 const ZOMBIE_GROUP := &"zombies"
+## The group the interact scan watches: every BoardedWindow joins it in its `_init` (the
+## map marker convention, as with the zombies group), so the interact press can find the
+## window it would repair.
+const BOARDED_WINDOW_GROUP := &"boarded_windows"
+## The flat reach (in metres) from the body to a boarded window the interact key starts a
+## repair on: controller.md pins the hold durations but no reach, so this is a ledgered
+## figure — one body-length off the window's wall line, the same reach the map tests use
+## for a door mouth.
+const BOARD_REPAIR_REACH_M := 2.5
 ## The largest physics delta one step accepts: the non-negative floor is the wiring contract
 ## (a negative delta would grow the sprint budget, issue #12), the cap drops a hitch spike.
 const MAX_DELTA := 0.1
@@ -104,6 +113,9 @@ func _ready() -> void:
 	get_tree().node_added.connect(_watch_node)
 	for node in get_tree().get_nodes_in_group(ZOMBIE_GROUP):
 		_watch_zombie(node)
+	# A completed board-repair hold places its board through the window in reach (the
+	# economy pays from the window's own signal, wired by the round runner).
+	interact.interact_completed.connect(_on_interact_completed)
 
 
 ## Tweens the rig camera's lens fov to the ADS or the base fov over the pinned tween time.
@@ -155,6 +167,10 @@ func _read_input() -> void:
 	if Input.is_action_just_pressed(&"interact"):
 		if health.is_downed:
 			health.begin_self_revive()
+		elif _boarded_window_in_reach() != null:
+			# The common hold's second telling (controller.md: "Pick up ammo, board a
+			# window"): the repair places a board on completion.
+			interact.begin_interact(&"board_repair", INTERACT_HOLD_COMMON, 0)
 		else:
 			interact.begin_interact(&"common", INTERACT_HOLD_COMMON, 0)
 
@@ -197,6 +213,39 @@ func turn_look(degrees: Vector2) -> void:
 ## health state, which refuses damage while the player is downed.
 func take_damage(amount: float) -> void:
 	health.damage(amount)
+
+
+## The closest boarded window within BOARD_REPAIR_REACH_M that still has a board to place,
+## null when none is in reach or every window in reach stands full. The window markers carry
+## no class_name (the marker convention), so the scan reads them duck-typed, as the door
+## economy reads the doors.
+func _boarded_window_in_reach() -> Node3D:
+	var best: Node3D = null
+	var best_distance := BOARD_REPAIR_REACH_M
+	for node in get_tree().get_nodes_in_group(BOARDED_WINDOW_GROUP):
+		var window := node as Node3D
+		if window == null:
+			continue
+		if int(window.get(&"boards")) >= int(window.get(&"boards_max")):
+			continue
+		var offset: Vector3 = window.global_position - global_position
+		var distance := Vector2(offset.x, offset.z).length()
+		if distance <= best_distance:
+			best_distance = distance
+			best = window
+	return best
+
+
+## A completed board-repair hold places one board on the closest repairable boarded window
+## in reach: movement is blocked while the hold runs, so the window that started the hold
+## is the window that finishes it. The window announces the board through its own
+## `board_placed` signal; the round runner pays the table's board row from there.
+func _on_interact_completed(action: StringName, _cost: int) -> void:
+	if action != &"board_repair":
+		return
+	var window := _boarded_window_in_reach()
+	if window != null:
+		window.call(&"place_board")
 
 
 ## Whether the horde's targeting must skip the rig now: downed players are ignored (the

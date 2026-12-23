@@ -76,7 +76,9 @@ func test_there_are_at_least_eight_spawn_volumes_and_every_door_is_gated() -> vo
 			continue
 		(
 			assert_bool(doors.has(target) or windows.has(target))
-			. override_failure_message(label + " must be gated by a door or boarded window of the map")
+			. override_failure_message(
+				label + " must be gated by a door or boarded window of the map"
+			)
 			. is_true()
 		)
 		if doors.has(target):

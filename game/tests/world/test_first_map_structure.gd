@@ -261,16 +261,13 @@ func test_every_room_opens_only_through_a_priced_door_or_its_emergency_gap() -> 
 					nearest = minf(nearest, escape_point.distance_to(point))
 				for window in windows:
 					var window_pos := (window as Node3D).global_position
-					nearest = minf(
-						nearest, Vector2(window_pos.x, window_pos.z).distance_to(point)
-					)
+					nearest = minf(nearest, Vector2(window_pos.x, window_pos.z).distance_to(point))
 				(
 					assert_float(nearest)
 					. override_failure_message(
 						(
 							"%s has an open sample at %s with no door, boarded window or "
-							+ "emergency gap near it"
-							% [str(room.name), str(point)]
+							+ "emergency gap near it" % [str(room.name), str(point)]
 						)
 					)
 					. is_less_equal(DOOR_SAMPLE_REACH_M)
@@ -346,7 +343,9 @@ func test_spawn_volumes_sit_outside_every_walkable_area() -> void:
 		assert_object(gates_to).override_failure_message(str(volume.name)).is_not_null()
 		(
 			assert_bool(doors.has(gates_to) or windows.has(gates_to))
-			. override_failure_message(str(volume.name) + " must be gated by a door or boarded window")
+			. override_failure_message(
+				str(volume.name) + " must be gated by a door or boarded window"
+			)
 			. is_true()
 		)
 

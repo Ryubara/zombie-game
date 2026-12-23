@@ -21,6 +21,18 @@ const TICK_CAP := 40
 ## The first door's cost (numbers.md's band floor, and RoomNorthWest's door price).
 const FIRST_DOOR_COST := 500
 
+## The window route's volume footprint sits over its apron: the navmesh wait asks the map
+## for a point on it and fails when the region never reaches the map (kit
+## navigation-in-tests.md: never wait a fixed number of frames for a mesh — poll the
+## map's answer, bounded).
+const WINDOW_APRON_POINT := Vector3(-24.5, 0.0, 34.0)
+## The bounded wait for the baked region to reach the navigation map (the bake is
+## synchronous in the scene's _ready; only the map's sync is async).
+const NAV_SETTLE_TICKS := 300
+## The chase budget in seconds: the path from the window volume's apron to the stand runs
+## ~14 m at the round-1 walk speed (2.4 m/s), ~6 s; 30 s is the bound with the detour's
+## slack (the grounding proof's figure).
+const CHASE_SECONDS := 30.0
 
 var map: Node3D
 var player: Player
@@ -139,12 +151,16 @@ func test_round_1_plays_to_completion_from_a_fresh_run_on_the_window_route() -> 
 	var pending: Array[Zombie] = []
 	var collector := func(zombie: Zombie) -> void: pending.append(zombie)
 	director.zombie_spawned.connect(collector)
+	# The round's end rolls straight into round 2 on a zero beat, and start_round clears
+	# the director's spawn log: the proof snapshots the events as the cadence lands them.
+	var landed_events: Array[Dictionary] = []
 	var landed := 0
 	var ticks := 0
 	while landed < count and ticks < TICK_CAP:
 		if pending.is_empty():
 			director.tick(SpawnDirector.spawn_delay_for_round(director.round_number))
 			ticks += 1
+			landed_events.assign(director.spawn_events)
 			continue
 		var zombie: Zombie = pending.pop_front()
 		zombie.take_hit(1, &"torso")
@@ -156,18 +172,24 @@ func test_round_1_plays_to_completion_from_a_fresh_run_on_the_window_route() -> 
 		. override_failure_message("round 1 landed %d of %d zombies" % [landed, count])
 		. is_equal(count)
 	)
-	assert_int(director.spawn_events.size()).is_equal(count)
-	for event in director.spawn_events:
+	assert_int(landed_events.size()).is_equal(count)
+	for event in landed_events:
 		(
 			assert_str(str(event["volume"]))
 			. override_failure_message("a spawn landed outside the window route")
 			. is_equal(WINDOW_VOLUME)
 		)
-	print("window_route_proof: all %d round-1 spawns landed via %s" % [count, WINDOW_VOLUME])
+	print(
+		(
+			"window_route_proof: all %d round-1 spawns landed via %s"
+			% [landed_events.size(), WINDOW_VOLUME]
+		)
+	)
 	# The kills paid the table: a chip hit plus a headshot kill, per zombie, on top of
 	# the boards' pay.
-	var kills_pay := count * (
-		int(PointsLedger.POINTS_TABLE["hit"]) + int(PointsLedger.POINTS_TABLE["headshot_kill"])
+	var kills_pay := (
+		count
+		* (int(PointsLedger.POINTS_TABLE["hit"]) + int(PointsLedger.POINTS_TABLE["headshot_kill"]))
 	)
 	assert_int(ledger.balance).is_equal(balance_boards + kills_pay)
 	# The round's accounting closes on kills plus boards.
@@ -193,5 +215,78 @@ func test_round_1_plays_to_completion_from_a_fresh_run_on_the_window_route() -> 
 				% [balance_boards + kills_pay, balance_boards, kills_pay, FIRST_DOOR_COST]
 			)
 			+ "bought and is the only door opened"
+		)
+	)
+
+
+## The window route is a real route, not a teleport: a zombie spawned from the window
+## volume reaches the stand inside RoomSouthWest behind the south wall. Every straight
+## line from the volume's footprint to the stand crosses a wall segment (the gap sits at
+## x -20..-18, the wall runs either side), so arrival is only possible on the baked
+## navmesh's path through the window gap over #29's apron — the issue's "zombies path to
+## the window" claim, proved the way the grounding proof proves its door-gap route.
+func test_a_window_route_zombie_paths_through_the_window_gap_to_the_stand() -> void:
+	await _wait_for_navmesh()
+	# The fresh run state again: no door opened, the window route the only open zone.
+	director.start_round(1)
+	var delay := SpawnDirector.spawn_delay_for_round(1)
+	var ticks := 0
+	while director.spawn_events.is_empty() and ticks < TICK_CAP:
+		director.tick(delay)
+		ticks += 1
+	assert_int(director.spawn_events.size()).is_greater(0)
+	assert_str(str(director.spawn_events[0]["volume"])).is_equal(WINDOW_VOLUME)
+	var elapsed := 0.0
+	var arrived := false
+	while elapsed < CHASE_SECONDS and not arrived:
+		await get_tree().physics_frame
+		elapsed += get_physics_process_delta_time()
+		for child in director.get_children():
+			var zombie := child as Zombie
+			if (
+				zombie != null
+				and is_instance_valid(zombie)
+				and (
+					zombie.global_position.distance_to(player.global_position)
+					<= Zombie.ARRIVE_DISTANCE
+				)
+			):
+				arrived = true
+				break
+	(
+		assert_bool(arrived)
+		. override_failure_message(
+			(
+				(
+					"no window-route zombie reached the stand within %.0f s: the chase fell back "
+					% CHASE_SECONDS
+				)
+				+ "to a straight line, so the window gap carries no navmesh route"
+			)
+		)
+		. is_true()
+	)
+	print(
+		(
+			"window_route_proof: a window-route zombie reached the stand inside the room in "
+			+ "%.1f s" % elapsed
+		)
+	)
+
+
+## Polls the navigation map for the window route's apron: the wait ends when the map
+## answers a closest point on it, and fails when the region never arrives — the map's own
+## answer, never a fixed frame count (kit navigation-in-tests.md).
+func _wait_for_navmesh() -> void:
+	var map_rid := map.get_world_3d().get_navigation_map()
+	for _tick in NAV_SETTLE_TICKS:
+		await get_tree().physics_frame
+		var closest: Vector3 = NavigationServer3D.map_get_closest_point(map_rid, WINDOW_APRON_POINT)
+		if closest.distance_to(WINDOW_APRON_POINT) < 1.0:
+			return
+	fail(
+		(
+			"the baked navmesh region never reached the navigation map within %d ticks"
+			% NAV_SETTLE_TICKS
 		)
 	)

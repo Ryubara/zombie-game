@@ -1,7 +1,9 @@
 # The first map's chokes and second escapes: every campable room carries a priced door
 # exit and a true physical second opening — a narrow escape gap in its side wall that
 # the EmergencyRoute runs through, landing on the ring at a different point than the
-# door — and every choke corridor is 2-3 zombies wide.
+# door — and every choke corridor is 2-3 zombies wide. A boarded window (the maintainer's
+# session-9 ruling on #33: the dead enter where a window or board exists) is a third,
+# spawn-side opening: it stands apart from the door, but it is not an escape gap.
 extends GdUnitTestSuite
 
 const SCENE := "res://world/first_map/first_map.tscn"
@@ -258,10 +260,11 @@ func test_every_choke_corridor_measures_in_the_two_to_three_zombie_band() -> voi
 
 
 ## Each camp room's side wall carries exactly one physical opening besides its door
-## gap: the intervals the room's wall blocks leave along each perimeter edge line.
-## Every opening but the door gap is the escape gap: exactly one per room, 1.2-1.8 m
-## wide (the pinned choke band, and walkable for the 0.8 m capsule), at least 6 m from
-## the door, and matching the width the EmergencyRoute exports.
+## gap and its boarded window: the intervals the room's wall blocks leave along each
+## perimeter edge line. Every opening but the door gap and the window opening is the
+## escape gap: exactly one per room, 1.2-1.8 m wide (the pinned choke band, and walkable
+## for the 0.8 m capsule), at least 6 m from the door, and matching the width the
+## EmergencyRoute exports.
 func test_each_camp_room_wall_carries_one_narrow_escape_gap_apart_from_its_door() -> void:
 	var solids := _solid_aabbs()
 	for room in _camp_rooms():
@@ -277,6 +280,13 @@ func test_each_camp_room_wall_carries_one_narrow_escape_gap_apart_from_its_door(
 			var dp: Vector3 = (door as Node3D).global_position
 			door_positions.append(Vector2(dp.x, dp.z))
 		assert_int(door_positions.size()).is_greater(0)
+		# The room's boarded windows: the window gap stands as wide as a door gap (2 m),
+		# so a window's marker stands for its opening the same way a door marker stands
+		# for its gap.
+		var window_positions: Array[Vector2] = []
+		for window in MARKERS.boarded_windows(room):
+			var wp: Vector3 = (window as Node3D).global_position
+			window_positions.append(Vector2(wp.x, wp.z))
 		var escape_gaps := 0
 		for edge in _room_edges(room):
 			var from: Vector2 = edge[0]
@@ -328,6 +338,11 @@ func test_each_camp_room_wall_carries_one_narrow_escape_gap_apart_from_its_door(
 					nearest_door = minf(nearest_door, door_point.distance_to(gap_point))
 				if nearest_door <= WIDTH_TOLERANCE_M + DOOR_GAP_HALF_WIDTH_M:
 					continue  # the door gap itself
+				var nearest_window := INF
+				for window_point in window_positions:
+					nearest_window = minf(nearest_window, window_point.distance_to(gap_point))
+				if nearest_window <= WIDTH_TOLERANCE_M + DOOR_GAP_HALF_WIDTH_M:
+					continue  # the boarded window's opening: spawn-side, not an escape gap
 				escape_gaps += 1
 				(
 					assert_float(width)

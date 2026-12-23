@@ -24,7 +24,11 @@ func before_test() -> void:
 ## the ruling's "no door is open at the start".
 func test_the_map_carries_a_boarded_window_in_a_camp_room_and_no_door_is_bought() -> void:
 	var windows := MARKERS.boarded_windows(_map)
-	assert_int(windows.size()).override_failure_message("the map carries no boarded window").is_greater(0)
+	(
+		assert_int(windows.size())
+		. override_failure_message("the map carries no boarded window")
+		. is_greater(0)
+	)
 	for found in windows:
 		var window := found as Node3D
 		var label := str(window.name)
@@ -40,8 +44,16 @@ func test_the_map_carries_a_boarded_window_in_a_camp_room_and_no_door_is_bought(
 			. override_failure_message(label + " must open to its own room")
 			. is_true()
 		)
-		assert_int(window.get(&"boards_max")).override_failure_message(label + " carries no boards").is_greater(0)
-		assert_int(window.get(&"boards")).override_failure_message(label + " must start unboarded").is_equal(0)
+		(
+			assert_int(window.get(&"boards_max"))
+			. override_failure_message(label + " carries no boards")
+			. is_greater(0)
+		)
+		(
+			assert_int(window.get(&"boards"))
+			. override_failure_message(label + " must start unboarded")
+			. is_equal(0)
+		)
 	for door in MARKERS.door_markers(_map):
 		(
 			assert_bool(door.get(&"bought"))
@@ -64,7 +76,11 @@ func test_a_spawn_volume_gates_to_the_boarded_window() -> void:
 		var gate: Node = volume.get_node_or_null(volume.get(&"gates_to"))
 		if gate != null and windows.has(gate):
 			gated += 1
-	assert_int(gated).override_failure_message("no spawn volume gates to a boarded window").is_greater(0)
+	(
+		assert_int(gated)
+		. override_failure_message("no spawn volume gates to a boarded window")
+		. is_greater(0)
+	)
 
 
 ## The board data: `place_board` adds one board per call and reports it through

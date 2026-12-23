@@ -14,15 +14,17 @@ extends RefCounted
 ## The points table separates a limb kill (50) from a torso kill (60), but the zombie's hit
 ## event carries only a headshot flag (#15/#22's event surface), so this ledger carries the
 ## limb row as data while the round runner awards the torso value to every non-headshot kill
-## until a limb-carrying event lands (ledgered in the plan).
+## until a limb-carrying event lands (ledgered in the plan). The board row is live: the map's
+## boarded windows place their boards through the player's repair hold and the round runner
+## pays this row from their `board_placed` signal (issue #33).
 
 ## Emitted whenever the balance moves, carrying the new balance.
 signal points_changed(balance: int)
 
 ## The points table, verbatim from docs/design/numbers.md (The economy -> Earning): "a
 ## non-lethal hit 10, a limb kill 50, a torso kill 60, a headshot 100, a melee kill 130, a
-## boarded window repaired 10 per board." The melee and board rows are data-only for now:
-## the player has no melee attack and the map carries no boarded windows yet.
+## boarded window repaired 10 per board." The melee row is data-only for now: the player
+## has no melee attack yet.
 const POINTS_TABLE := {
 	"hit": 10,
 	"limb_kill": 50,
