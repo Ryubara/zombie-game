@@ -19,11 +19,22 @@ func test_health_follows_the_pinned_curve() -> void:
 func test_a_seeded_roll_lands_in_the_round_band() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261222
-	# The roll is 8 × round + randi_range(0, 35); every draw stays inside that band.
-	for round_number in [1, 5, 10, 20]:
+	# The band (8 × round + randi_range(0, 35)) governs round 4 on; every draw stays inside it.
+	for round_number in [4, 5, 10, 20]:
 		for _draw in 50:
 			var roll := RoundScaling.speed_roll(round_number, rng)
 			assert_int(roll).is_between(8 * round_number, 8 * round_number + 35)
+
+
+func test_rounds_one_to_three_clamp_every_draw_to_walk() -> void:
+	# The tier text binds (numbers.md Speed tiers, issue #23): rounds 1–3 can never produce a
+	# run or sprint tier, whatever the band would have rolled.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261222
+	for round_number in [1, 2, 3]:
+		for _draw in 100:
+			var roll := RoundScaling.speed_roll(round_number, rng)
+			assert_str(String(RoundScaling.tier_for_roll(roll))).is_equal("walk")
 
 
 func test_the_tier_thresholds_are_the_documented_ones() -> void:
@@ -38,9 +49,10 @@ func test_the_tier_thresholds_are_the_documented_ones() -> void:
 func test_a_seeded_roll_maps_to_its_documented_tier() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	# Round 1 draws land in 8..43, so a seeded draw is walk or run, never sprint.
+	# Round 4 draws land in 32..67, so a seeded draw is walk or run, never sprint (the round's
+	# last-zombie sprint is the spec text; the band itself never sprints in round 4).
 	for _draw in 100:
-		var roll := RoundScaling.speed_roll(1, rng)
+		var roll := RoundScaling.speed_roll(4, rng)
 		var tier := String(RoundScaling.tier_for_roll(roll))
 		assert_that(["walk", "run"]).contains(tier)
 
