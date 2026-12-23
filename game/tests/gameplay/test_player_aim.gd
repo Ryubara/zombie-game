@@ -9,12 +9,18 @@ const EPS := 0.001
 const TICK := 1.0 / 60.0
 ## Idle frames the host needs to pick the player camera (see test_player_rig.gd).
 const SETTLE_FRAMES := 8
-## Idle frames for the 0.15 s fov tween at 60 fps, with margin.
-const TWEEN_FRAMES := 15
 
 var body: CharacterBody3D
 var movement: PlayerMovement
 var combat: PlayerCombat
+
+
+## Waits for the player's fov tween in flight to finish. The tween advances by wall time, so a
+## fixed frame count lands mid-tween at frame rates other than 60; waiting on the tween itself
+## settles it at any rate (kit `engines/godot/test-speed.md`).
+func _await_fov_tween(player: Player) -> void:
+	while player.fov_tween != null and player.fov_tween.is_running():
+		await await_idle_frame()
 
 
 func before_test() -> void:
@@ -86,13 +92,11 @@ func test_the_camera_fov_tweens_to_ads_fov_and_back() -> void:
 	player.is_aiming = true
 	assert_bool(player.is_aiming).is_true()
 	assert_bool(player.movement.is_aiming).is_true()
-	for _frame in TWEEN_FRAMES:
-		await await_idle_frame()
+	await _await_fov_tween(player)
 	assert_float(lens.fov).is_equal_approx(Player.ADS_FOV, 0.01)
 	# Releasing the aim tweens back to the base fov.
 	player.is_aiming = false
 	assert_bool(player.is_aiming).is_false()
 	assert_bool(player.movement.is_aiming).is_false()
-	for _frame in TWEEN_FRAMES:
-		await await_idle_frame()
+	await _await_fov_tween(player)
 	assert_float(lens.fov).is_equal_approx(Player.BASE_FOV, 0.01)

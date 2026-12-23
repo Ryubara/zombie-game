@@ -64,8 +64,10 @@ var is_aiming := false:
 		movement.is_aiming = value
 		_tween_fov()
 
-## The fov tween in flight, replaced on every aim change.
-var _fov_tween: Tween
+## The fov tween in flight, replaced on every aim change. Public so a test can wait on its
+## completion (`is_running()`) instead of guessing a frame count: the tween advances by wall
+## time, so any fixed frame count lands mid-tween at frame rates other than 60.
+var fov_tween: Tween
 
 ## The body this script drives; later systems reach the player through it.
 @onready var body: CharacterBody3D = self
@@ -90,8 +92,8 @@ func _tween_fov() -> void:
 		lens = player_camera.camera_3d_resource
 	if lens == null:
 		return
-	if _fov_tween != null and _fov_tween.is_valid():
-		_fov_tween.kill()
+	if fov_tween != null and fov_tween.is_valid():
+		fov_tween.kill()
 	var target := ADS_FOV if is_aiming else BASE_FOV
-	_fov_tween = create_tween()
-	_fov_tween.tween_property(lens, "fov", target, ADS_FOV_TWEEN_SEC)
+	fov_tween = create_tween()
+	fov_tween.tween_property(lens, "fov", target, ADS_FOV_TWEEN_SEC)
