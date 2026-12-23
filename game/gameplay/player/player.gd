@@ -35,6 +35,13 @@ const BASE_FOV := 60.0
 const ADS_FOV := 48.0
 ## Seconds the camera fov takes to tween between the base fov and the ADS fov.
 const ADS_FOV_TWEEN_SEC := 0.15
+## Seconds a common interact hold takes (ammo pickup, boarding a window).
+const INTERACT_HOLD_COMMON := 0.4
+## Seconds a priced interact hold takes (wall buy, door): the confirm prevents losing
+## currency by accident.
+const INTERACT_HOLD_PRICED := 0.5
+## Seconds a revive hold takes: the long, cancellable-by-damage tension device.
+const INTERACT_HOLD_REVIVE := 1.5
 
 ## Whether the player aims down sights now: the input layer holds and releases it. Setting it
 ## propagates to the movement state (the slowed walk) and tweens the camera lens fov between the
@@ -57,6 +64,8 @@ var _fov_tween: Tween
 @onready var movement := PlayerMovement.new(self)
 ## The combat state -- hip spread, the sprint-out tax and the deterministic recoil read.
 @onready var combat := PlayerCombat.new(self, movement)
+## The interact state -- the timed holds, the priced confirm and their cancels.
+@onready var interact := PlayerInteract.new(self, movement)
 ## The rig camera the host follows: its lens fov tweens with the aim.
 @onready var player_camera: PhantomCamera3D = get_node_or_null("PlayerCamera")
 

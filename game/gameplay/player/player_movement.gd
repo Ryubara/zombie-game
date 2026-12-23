@@ -41,6 +41,11 @@ var is_sprinting: bool:
 		_sprint_held = value
 		_refresh_sprint()
 
+## Whether movement input is blocked now (a running interact hold blocks it --
+## controller.md): blocked input produces no velocity. The interact state flips it on and
+## back off; it is not the input layer's to set.
+var move_blocked := false
+
 ## Whether the player aims down sights now: the rig mirrors its flag here; while aiming, the
 ## speed the body moves at carries the pinned ADS move factor.
 var is_aiming: bool:
@@ -85,6 +90,8 @@ func move_direction(dir: Vector3, delta: float) -> void:
 	var flat := Vector3(dir.x, 0.0, dir.z)
 	if flat.length_squared() > 0.0:
 		flat = flat.normalized()
+	if move_blocked:
+		flat = Vector3.ZERO
 	var speed := current_speed()
 	body.velocity = Vector3(flat.x * speed, body.velocity.y, flat.z * speed)
 	body.move_and_slide()
