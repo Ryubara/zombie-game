@@ -1,8 +1,8 @@
 class_name PlayerCombat
 extends RefCounted
-## The player's combat state: hip spread, the sprint-out tax and the deterministic recoil read
-## (docs/design/controller.md). It reads the pinned figures from `Player` and the sprint and aim
-## state from `PlayerMovement`; magazine state and reload durations are a later task.
+## The player's combat state: hip spread, the sprint-out tax, the deterministic recoil read
+## and the reload (docs/design/controller.md). It reads the pinned figures from `Player` and
+## the sprint and aim state from `PlayerMovement`.
 ##
 ## ADS spread: while the aim is held the shot cone reads at the pinned ADS spread factor (a
 ## quarter of the hip spread of the same state); the accumulated burst itself is untouched, so
@@ -20,13 +20,25 @@ extends RefCounted
 ## follows it. So a sprint that ends by RELEASE (not exhaustion, which already costs the
 ## sprint) taxes the next Player.SPRINT_OUT_TAX seconds of fire: inside the window shots count
 ## as moving, which is the pinned 0.4-degrees rule, with no new number.
+##
+## Reload (plan task 5): a tactical reload (rounds left) takes the weapon's `reload_base`, an
+## empty one the pinned 1.4x factor; the magazine refills from the tracked reserve. A cancel
+## is allowed only inside the pinned 0.3 s window from the start -- a sprint cancels the
+## reload whatever the window says (controller.md allows the sprint-cancel as a deliberate
+## risk). The reload never touches the spread state: the burst contract survives it.
 
 ## Emitted with the ray the shot follows: the aim direction deviated by the shot's spread.
 signal shot_fired(origin: Vector3, direction: Vector3)
-## Emitted when fire is refused: the player is sprinting.
+## Emitted when fire is refused: the player is sprinting, reloading, or the magazine is empty.
 signal fire_blocked
 ## Emitted with the next kick of the weapon's recoil pattern; the camera reads it, visual only.
 signal recoil(offset: Vector2)
+## Emitted with the total duration when a reload starts, tactical or empty.
+signal reload_started(duration: float)
+## Emitted when a reload runs to completion: the magazine is full again.
+signal reload_finished
+## Emitted when a reload is cancelled -- inside the window by the player, or by a sprint.
+signal reload_cancelled
 
 ## The body this state drives: its position is the shot's origin and its basis the aim.
 var body: CharacterBody3D
@@ -34,6 +46,12 @@ var body: CharacterBody3D
 var movement: PlayerMovement
 ## The equipped weapon's data; the equip flow sets it from the five classes.
 var weapon: WeaponData = WeaponData.pistol()
+## Rounds left in the magazine; fire consumes, a completed reload refills from the reserve.
+var rounds_in_mag := 0
+## Rounds carried outside the magazine, tracked at runtime against the weapon's data.
+var reserve_ammo := 0
+## Whether a reload is running now.
+var is_reloading := false
 ## The accumulated hip spread in degrees; recovery walks it back to zero while settled.
 var spread_deg := 0.0
 ## The spread cone's randomness, seedable so a recorded run is deterministic.
@@ -45,18 +63,25 @@ var _shots_in_burst := 0
 var _tax_remaining := 0.0
 ## The next entry of the weapon's recoil pattern.
 var _recoil_index := 0
+## Seconds the running reload still needs, and how long it has been running (the cancel
+## window reads the elapsed time).
+var _reload_remaining := 0.0
+var _reload_elapsed := 0.0
 
 
 func _init(body_to_drive: CharacterBody3D, movement_state: PlayerMovement) -> void:
 	body = body_to_drive
 	movement = movement_state
 	movement.sprint_ended.connect(_on_sprint_ended)
+	movement.sprint_started.connect(_on_sprint_started)
+	rounds_in_mag = weapon.mag_size
+	reserve_ammo = weapon.reserve
 
 
-## Fires one shot. Returns false -- and emits `fire_blocked` -- while the sprint is active;
-## magazine state is a later task, so ammo is not checked here.
+## Fires one shot. Returns false -- and emits `fire_blocked` -- while the sprint is active,
+## while a reload runs, or with an empty magazine.
 func fire() -> bool:
-	if movement.is_sprinting:
+	if movement.is_sprinting or is_reloading or rounds_in_mag <= 0:
 		fire_blocked.emit()
 		return false
 	# The first-shot contract: a settled burst's first shot flies the current spread (zero
@@ -70,6 +95,37 @@ func fire() -> bool:
 	if not weapon.recoil.is_empty():
 		recoil.emit(weapon.recoil[_recoil_index])
 		_recoil_index = (_recoil_index + 1) % weapon.recoil.size()
+	rounds_in_mag -= 1
+	if rounds_in_mag <= 0:
+		# The magazine emptied with this shot: the auto empty reload starts at once.
+		reload()
+	return true
+
+
+## Starts a reload: tactical at the weapon's `reload_base` while rounds remain, empty at the
+## pinned 1.4x factor when the magazine is empty. Returns false while a reload is running.
+func reload() -> bool:
+	if is_reloading:
+		return false
+	var duration := weapon.reload_base
+	if rounds_in_mag <= 0:
+		duration *= Player.RELOAD_EMPTY_FACTOR
+	is_reloading = true
+	_reload_remaining = duration
+	_reload_elapsed = 0.0
+	reload_started.emit(duration)
+	return true
+
+
+## Cancels the running reload. Allowed only inside the pinned cancel window from the start;
+## a cancel restores fire at once. Returns false when no reload runs or the window closed.
+func cancel_reload() -> bool:
+	if not is_reloading:
+		return false
+	if _reload_elapsed > Player.RELOAD_CANCEL_WINDOW:
+		return false
+	is_reloading = false
+	reload_cancelled.emit()
 	return true
 
 
@@ -88,15 +144,31 @@ func is_settled() -> bool:
 	return flat.length_squared() == 0.0 and _tax_remaining <= 0.0
 
 
-## One combat step: counts the sprint-out tax window down and recovers the spread at the
-## pinned rate. A burst ends when the spread has fully recovered -- the next shot is a first
-## shot again.
+## One combat step: counts the sprint-out tax window down, recovers the spread at the pinned
+## rate and runs the reload to completion. A burst ends when the spread has fully recovered
+## -- the next shot is a first shot again. The reload never touches the spread state.
 func tick(delta: float) -> void:
 	_tax_remaining = maxf(_tax_remaining - delta, 0.0)
 	if spread_deg > 0.0:
 		spread_deg = maxf(spread_deg - Player.SPREAD_RECOVERY_DEG_PER_SEC * delta, 0.0)
 		if spread_deg == 0.0:
 			_shots_in_burst = 0
+	if is_reloading:
+		_reload_elapsed += delta
+		_reload_remaining -= delta
+		if _reload_remaining <= 0.0:
+			_finish_reload()
+
+
+## Completes the running reload: the magazine refills to its size, the rounds taken come out
+## of the reserve (never below zero), and `reload_finished` announces it.
+func _finish_reload() -> void:
+	is_reloading = false
+	var taken := maxi(weapon.mag_size - rounds_in_mag, 0)
+	taken = mini(taken, reserve_ammo)
+	reserve_ammo -= taken
+	rounds_in_mag += taken
+	reload_finished.emit()
 
 
 ## A sprint that ends by release arms the tax; exhaustion taxes nothing (controller.md:9 says
@@ -104,6 +176,14 @@ func tick(delta: float) -> void:
 func _on_sprint_ended(by_exhaustion: bool) -> void:
 	if not by_exhaustion:
 		_tax_remaining = Player.SPRINT_OUT_TAX
+
+
+## A sprint cancels a running reload whatever the cancel window says -- controller.md allows
+## the sprint-cancel as a deliberate mid-fight risk decision.
+func _on_sprint_started() -> void:
+	if is_reloading:
+		is_reloading = false
+		reload_cancelled.emit()
 
 
 ## The aim direction (the body's forward, the crosshair at rest) deviated by a random point

@@ -20,6 +20,10 @@ const SPRINT_OUT_TAX := 0.25
 const SPREAD_PER_SHOT_DEG := 0.4
 ## Spread recovered per second while the player is settled, in degrees.
 const SPREAD_RECOVERY_DEG_PER_SEC := 2.0
+## The factor on the weapon's base reload time when the magazine was empty (vs tactical).
+const RELOAD_EMPTY_FACTOR := 1.4
+## Seconds from the start of a reload the player may cancel it.
+const RELOAD_CANCEL_WINDOW := 0.3
 ## Move-speed factor while aiming down sights.
 const ADS_MOVE_FACTOR := 0.6
 ## Spread factor while aiming down sights: ADS reads the shot cone at a quarter of the hip
