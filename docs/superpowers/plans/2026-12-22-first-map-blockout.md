@@ -27,7 +27,7 @@ prototype grid materials.
     --ignoreHeadlessMode`; the run must end with no `leaked at exit` or `still in use` line.
 - TDD where a test is possible (structure, tags, price bands); captures are the proof where geometry is the deliverable.
     One commit per task; title `area: Verb the rest`, ≤ 72 chars, no trailing period; trailer `Co-Authored-By:
-    qwen4-35b-a3b <noreply@anthropic.com>` and no other email.
+    qwen4-35b-a3b <noreply@qwen.ai>` and no other email.
 - Original-work rule: no Call of Duty names, layouts copied as-is, or assets. Room and door names are ours.
 - Pinned values (from the spec; use verbatim): ring path width ≥ 6 m; chokes 2–3 zombies wide = 1.2–1.8 m clear; spawn
     volumes outside every walkable area, pathing search bound ~13 m; first doors priced 500–750 (one round of farming),
