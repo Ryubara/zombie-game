@@ -153,3 +153,5 @@ Community-consensus shape of the reference ([researched in the design notes](htt
 rounds 1–10 last 1–2 minutes each, later rounds several; a skilled solo run reaches round 50 in about 2.5 hours.
 Our first map is designed against a smaller target — a solo run should be able to reach round 15–20 in one sitting
 on the prototype scale — and the numbers above are tuned to make that true before any are tuned for a long ladder.
+The balance simulator and its CI gate are pinned in [the balance simulator plan](balance-simulator.md); every
+figure on this page is an input that plan reads.

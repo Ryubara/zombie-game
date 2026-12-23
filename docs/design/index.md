@@ -39,6 +39,7 @@ and the player's counter is the economy: precision kills fund the map.
 | --- | --- |
 | [Prototype level](prototype-level.md) | The template level the game starts from and what is in it. |
 | [Numbers](numbers.md) | The rounds table, the economy and the weapon roster — every starting figure and where it comes from. |
+| [Balance simulator](balance-simulator.md) | The pinned plan for the balance simulator and its drift gate over those figures. |
 | [Controller](controller.md) | Movement, aim, fire, reload and interact conventions, and the states they combine into. |
 | [Map](map.md) | The first map's plan: loops and kiting space, chokes, spawn and door pacing, landmarks. |
 | [Sound](sound.md) | The buses, the first sounds and the soundscape plan inside the ElevenLabs credit budget. |
