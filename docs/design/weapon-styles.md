@@ -13,7 +13,7 @@ Deadnight's weapon set is the **patterns reference only** (workspace rule): its 
 we adapted, and its structure (part-based parametric builders, a measure-verify loop) is the pattern. No Deadnight
 code, meshes or style tables are copied; every hex, budget and position on this page is our own.
 
-![The pistol view model at its drawn size against a 10 cm ruler, sockets marked (red Muzzle, green Eject)](images/weapon_viewmodels_pistol.png)
+![The five view models at their drawn size against 10 cm rulers, sockets marked (red Muzzle, green Eject)](images/weapon_viewmodels.png)
 
 ## Axes, origin and the hold
 
@@ -42,7 +42,10 @@ the LMG band); our models may sit lower and the gate fails at the ceiling, not t
 
 The scale column is the placement lane's starting point for the hip read (the model only reads the camera; the
 view-model camera layer and the poses are that lane's work), **marked for correction**. The pistol is the proof
-this lane landed: 686 tris against its 990 ceiling.
+the capability lane landed: 686 tris against its 990 ceiling; issue #36's lane added the four below, each
+measured at [The four, measured](#the-four-measured). The LMG ceiling stands on the same pattern: Deadnight's
+measured M249 band (1,324) is the one figure the class has to lean on, and the class role (the squad automatic:
+the biggest, heaviest read of the five) is why it sits above every other class rather than near the rifle.
 
 ## The palette
 
@@ -66,8 +69,10 @@ moves and no model has to be rebuilt.
 | 8-15 | free | | appended as a class needs |
 
 The neutral mass (Grey/DarkGrey/Black, 47-80% of a gun's area) carries the class; the accent cell is one per class
-as the table pins. The accents and the read lengths above are the builder's calls inside that family, **marked for
-correction**.
+as the table pins. **The accent picks are pinned** — the builder's calls inside that family, made and confirmed
+with issue #36's four models (SMG the DarkGrey mass, rifle the Olive furniture, shotgun the Red pump, LMG the
+Black feed); no cell outside the family was needed. The read lengths above remain the builder's calls,
+**marked for correction** (the placement lane's).
 
 ## Bevels and parts
 
@@ -118,3 +123,21 @@ The proof model (`game/assets/weapons/pistol/pistol.glb`), measured by the gate:
 | `Muzzle` | (-0.201, 0.075, 0.0), -Z down the barrel |
 | `Eject` | (-0.075, 0.082, -0.022) |
 | Hold | (0.025, 0, -0.03) in drawing space, shifted to the origin |
+
+## The four, measured
+
+Issue #36's four models, measured by the same gate (the numbers the gate's MODELS table pins; Godot space, metres):
+
+| Figure | SMG | Assault rifle | Shotgun | LMG |
+| --- | --- | --- | --- | --- |
+| Triangles | 742 (ceiling 1,006) | 738 (1,120) | 718 (1,264) | 830 (1,324) |
+| Cells used | 0, 1, 2, 4 | 0, 1, 2, 4, 5 | 0, 1, 2, 3, 4, 6 | 0, 1, 2, 4 |
+| Bounds | (-0.42, -0.166, -0.111) .. (0.21, 0.123, 0.021) | (-0.575, -0.166, -0.111) .. (0.2225, 0.13, 0.021) | (-0.595, -0.169, -0.111) .. (0.2875, 0.115, 0.022) | (-0.65, -0.169, -0.111) .. (0.3025, 0.1425, 0.0557) |
+| `Muzzle` | (-0.42, 0.083, 0.0) | (-0.575, 0.083, 0.0) | (-0.595, 0.09, 0.0) | (-0.65, 0.085, 0.0) |
+| `Eject` | (-0.05, 0.093, -0.024) | (-0.045, 0.093, -0.024) | (-0.055, 0.095, -0.024) | (-0.15, 0.095, -0.026) |
+| Hold (drawing space) | (0.05, 0, -0.038) | (0.075, 0, -0.038) | (0.035, 0, -0.04) | (0.05, 0, -0.04) |
+
+Every model keeps the pistol's shape language: the muzzle's -Z points down the barrel, `Eject` sits on the gun's
+right (+Y in Blender) at its ejection port, nothing stands further forward than the `Muzzle`, and the two
+placeholder hands are the library's shared `placeholder_hand` (palm box, finger band, forearm, cuff) — the right
+on the grip, the left on the SMG's magazine or the long gun's furniture.
