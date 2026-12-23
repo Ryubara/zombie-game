@@ -52,6 +52,19 @@ const REGEN_RATE := 50.0
 const CRAWL_SPEED := 1.0
 ## Seconds the solo self-revive hold takes: once per run, then a down is death.
 const SELF_REVIVE_HOLD := 3.0
+## The group the damage entry watches: every Zombie joins it in its `_init`, and the rig
+## connects each member's landed swing as it appears (issue #12).
+const ZOMBIE_GROUP := &"zombies"
+## The largest physics delta one step accepts: the non-negative floor is the wiring contract
+## (a negative delta would grow the sprint budget, issue #12), the cap drops a hitch spike.
+const MAX_DELTA := 0.1
+## The deadzone on the move stick before the body walks (the touch stick carries its own).
+const MOVE_DEADZONE := 0.2
+## The look source's sensitivity: degrees of view per pixel of mouse motion (issue #12;
+## tuned later by playtest feel, not a pinned design figure).
+const LOOK_SENSITIVITY_DEG_PER_PIX := 0.2
+## How far the rig camera's pitch may turn from level, in degrees.
+const PITCH_LIMIT_DEG := 85.0
 
 ## Whether the player aims down sights now: the input layer holds and releases it. Setting it
 ## propagates to the movement state (the slowed walk) and tweens the camera lens fov between the
@@ -85,6 +98,14 @@ var fov_tween: Tween
 @onready var player_camera: PhantomCamera3D = get_node_or_null("PlayerCamera")
 
 
+func _ready() -> void:
+	# The damage entry: connect the zombies already in the tree, and watch for the ones the
+	# spawner (issue #7) adds later.
+	get_tree().node_added.connect(_watch_node)
+	for node in get_tree().get_nodes_in_group(ZOMBIE_GROUP):
+		_watch_zombie(node)
+
+
 ## Tweens the rig camera's lens fov to the ADS or the base fov over the pinned tween time.
 func _tween_fov() -> void:
 	var lens = null
@@ -97,3 +118,100 @@ func _tween_fov() -> void:
 	var target := ADS_FOV if is_aiming else BASE_FOV
 	fov_tween = create_tween()
 	fov_tween.tween_property(lens, "fov", target, ADS_FOV_TWEEN_SEC)
+
+
+func _physics_process(delta: float) -> void:
+	_step(delta)
+
+
+## One full step: the input read sets the states, the movement step moves the body, then the
+## combat, interact and health ticks run on the same clamped, non-negative delta (issue #12:
+## a negative delta would grow the sprint budget). The clamp lives here, at the step boundary,
+## so a hand-driven step is clamped like the engine's; the split also lets a test drive it.
+func _step(delta: float) -> void:
+	var step := clampf(delta, 0.0, MAX_DELTA)
+	_read_input()
+	movement.move_direction(_move_direction(), step)
+	combat.tick(step)
+	interact.tick(step)
+	health.tick(step)
+
+
+## The input layer's per-frame read: each state setter gets the action's state, assigned and
+## never read back -- the sprint hold in particular does not round-trip through its getter
+## while the budget is exhausted (issue #12 carry (a)).
+func _read_input() -> void:
+	movement.is_sprinting = Input.is_action_pressed(&"sprint")
+	is_aiming = Input.is_action_pressed(&"aim")
+	if Input.is_action_just_pressed(&"fire"):
+		combat.fire()
+	if Input.is_action_just_pressed(&"reload"):
+		# A press while a reload runs cancels it inside the pinned window (the window itself
+		# is the state's to judge).
+		if combat.is_reloading:
+			combat.cancel_reload()
+		else:
+			combat.reload()
+	if Input.is_action_just_pressed(&"interact"):
+		if health.is_downed:
+			health.begin_self_revive()
+		else:
+			interact.begin_interact(&"common", INTERACT_HOLD_COMMON, 0)
+
+
+## The move input in the body's yaw space: the stick vector (x right, y forward) rides the
+## player's basis, the body's forward being its -Z.
+func _move_direction() -> Vector3:
+	var stick := Input.get_vector(
+		&"move_left", &"move_right", &"move_back", &"move_forward", MOVE_DEADZONE
+	)
+	return global_basis * Vector3(stick.x, 0.0, -stick.y)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var motion := event as InputEventMouseMotion
+		turn_look(Vector2(motion.relative.x, motion.relative.y) * LOOK_SENSITIVITY_DEG_PER_PIX)
+
+
+## The look source (issue #12): the degrees convention is x right, y down -- the touch
+## layer's own `look_turned` convention, so it can drive this path unchanged. Yaw turns the
+## body (the GLUED camera rides it); pitch turns the PlayerCamera node itself -- the GLUED
+## follow copies position only, so the camera keeps its own rotation -- clamped at the pitch
+## limit. The lens fov is never touched here: player.gd's aim tween owns it.
+func turn_look(degrees: Vector2) -> void:
+	rotate_y(-deg_to_rad(degrees.x))
+	if player_camera == null:
+		return
+	var pitch := player_camera.rotation.x - deg_to_rad(degrees.y)
+	player_camera.rotation.x = clampf(
+		pitch, -deg_to_rad(PITCH_LIMIT_DEG), deg_to_rad(PITCH_LIMIT_DEG)
+	)
+
+
+## The rig's damage entry (issue #12): a landed zombie swing aimed at the player chips the
+## health state, which refuses damage while the player is downed.
+func take_damage(amount: float) -> void:
+	health.damage(amount)
+
+
+## Whether the horde's targeting must skip the rig now: downed players are ignored (the
+## settled design, numbers.md targeting), which is how `ZombieMelee.can_attack` reads it.
+func is_downed() -> bool:
+	return health.is_downed
+
+
+func _watch_node(node: Node) -> void:
+	if node.is_in_group(ZOMBIE_GROUP):
+		_watch_zombie(node)
+
+
+func _watch_zombie(node: Node) -> void:
+	var zombie := node as Zombie
+	if zombie != null and not zombie.hit_landed.is_connected(_on_zombie_hit):
+		zombie.hit_landed.connect(_on_zombie_hit)
+
+
+func _on_zombie_hit(target: Node3D, damage: int) -> void:
+	if target == self:
+		take_damage(float(damage))

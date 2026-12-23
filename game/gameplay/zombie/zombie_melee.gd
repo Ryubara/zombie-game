@@ -30,7 +30,10 @@ func tick(delta: float) -> void:
 
 
 ## True when a swing may land: the cooldown has elapsed, the target is alive (a target whose
-## is_downed() reports true is skipped) and lies within RANGE and the yaw cone.
+## is_downed() reports true is skipped), lies within RANGE and the yaw cone. The cone is a
+## YAW cone (numbers.md: "60° yaw cone"): judged on the horizontal plane, because the rig's
+## origin rides at hip height while the zombie's rides at its feet -- a 3D bearing would
+## tilt every ground zombie's cone off a standing player and no swing could ever land.
 func can_attack() -> bool:
 	if _cooldown > 0.0:
 		return false
@@ -42,8 +45,11 @@ func can_attack() -> bool:
 	var to_target: Vector3 = target.global_position - _zombie.global_position
 	if to_target.length() > RANGE:
 		return false
+	var flat := Vector3(to_target.x, 0.0, to_target.z)
+	if flat.length_squared() < 0.000001:
+		return false
 	var forward: Vector3 = -_zombie.global_transform.basis.z
-	return forward.dot(to_target.normalized()) >= cos(deg_to_rad(CONE_DEGREES / 2.0))
+	return forward.dot(flat.normalized()) >= cos(deg_to_rad(CONE_DEGREES / 2.0))
 
 
 ## Records a landed swing: can_attack() stays false for one full cooldown.
