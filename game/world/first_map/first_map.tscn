@@ -9,7 +9,7 @@
 [ext_resource type="Script" path="res://world/first_map/camp_point.gd" id="camp"]
 
 [sub_resource type="BoxShape3D" id="spawn_box"]
-size = Vector3(8, 4, 8)
+size = Vector3(6, 4, 6)
 
 [node name="FirstMap" type="Node3D"]
 
@@ -241,38 +241,78 @@ script = ExtResource("landmark")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 2.5)
 script = ExtResource("camp")
 
+; Eight spawn volumes on the outer faces of the north/south ring strips, two per door:
+; a zone opens when its door opens (docs/design/map.md, Spawns). The plan's "one per
+; ring segment" is unsatisfiable as written — all four doors sit on the north/south
+; faces and the ~13 m pathing bound puts no volume within reach of the east/west faces
+; (maintainer ruling 2026-12-23; a later task may add east/west doors or rule the
+; distribution). The bound is a search radius, NOT a walkability promise: #7 must not
+; assume volume-to-door is walkable within it. Each box clears every floor and wall by
+; at least 0.5 m (pinned); the built clearance is 1.0 m.
 [node name="SpawnVolumes" type="Node3D" parent="."]
 
-[node name="SpawnVolumeNorth" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -36)
+[node name="SpawnVolumeNorthWestA" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2, -34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomNorthWest/Door")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeNorth"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeNorthWestA"]
 shape = SubResource("spawn_box")
 
-[node name="SpawnVolumeEast" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 2, 0)
+[node name="SpawnVolumeNorthWestB" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2, -34)
+script = ExtResource("spawn")
+gates_to = NodePath("../../Rooms/RoomNorthWest/Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeNorthWestB"]
+shape = SubResource("spawn_box")
+
+[node name="SpawnVolumeNorthEastA" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2, -34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomNorthEast/Door")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeEast"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeNorthEastA"]
 shape = SubResource("spawn_box")
 
-[node name="SpawnVolumeSouth" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 36)
+[node name="SpawnVolumeNorthEastB" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2, -34)
+script = ExtResource("spawn")
+gates_to = NodePath("../../Rooms/RoomNorthEast/Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeNorthEastB"]
+shape = SubResource("spawn_box")
+
+[node name="SpawnVolumeSouthWestA" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2, 34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomSouthWest/Door")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeSouth"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeSouthWestA"]
 shape = SubResource("spawn_box")
 
-[node name="SpawnVolumeWest" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 2, 0)
+[node name="SpawnVolumeSouthWestB" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2, 34)
+script = ExtResource("spawn")
+gates_to = NodePath("../../Rooms/RoomSouthWest/Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeSouthWestB"]
+shape = SubResource("spawn_box")
+
+[node name="SpawnVolumeSouthEastA" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2, 34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomSouthEast/Door")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeWest"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeSouthEastA"]
+shape = SubResource("spawn_box")
+
+[node name="SpawnVolumeSouthEastB" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2, 34)
+script = ExtResource("spawn")
+gates_to = NodePath("../../Rooms/RoomSouthEast/Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeSouthEastB"]
 shape = SubResource("spawn_box")
 
 [node name="CircleArena" type="Node3D" parent="Rooms/RoomNorthWest"]
