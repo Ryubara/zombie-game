@@ -37,6 +37,10 @@ const STAGGER_SPEED_FACTOR := 0.5
 const STUCK_MIN_PROGRESS := 0.1
 ## The stuck rule's window: five seconds of no progress despawns the zombie.
 const STUCK_SECONDS := 5.0
+## The turn budget: the facing turns at most this many degrees per second around the global
+## UP axis. The reference does not pin a turn rate; 540 deg/s flips a full 180° in 1/3 s —
+## ledgered in docs/superpowers/plans/2026-12-23-face-the-zombie.md (issue #11).
+const TURN_SPEED_DEGREES := 540.0
 
 ## The node the zombie chases; the spawner injects the nearest living player.
 var target: Node3D
@@ -105,6 +109,8 @@ func _physics_process(delta: float) -> void:
 		hit_landed.emit(target, ZombieMelee.DAMAGE)
 		melee.swing()
 	if _arrived:
+		# An arrived zombie stands still but keeps its face on the target it stopped at.
+		_turn_toward(target.global_position - global_position, delta)
 		return
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
@@ -121,11 +127,45 @@ func _physics_process(delta: float) -> void:
 	# The agent reads its velocity to predict and steer around neighbours.
 	_agent.velocity = velocity
 	move_and_slide()
-	if global_position.distance_to(target.global_position) <= ARRIVE_DISTANCE:
+	# The ruling (issue #11): face the travel direction while chasing, the target once it is
+	# within the melee reach, so the pinned 60° cone is reachable in play — at the bounded
+	# turn rate, never a snap.
+	var distance_to_target := global_position.distance_to(target.global_position)
+	if distance_to_target <= ZombieMelee.RANGE:
+		_turn_toward(target.global_position - global_position, delta)
+	else:
+		_turn_toward(direction, delta)
+	if distance_to_target <= ARRIVE_DISTANCE:
 		_arrived = true
 		arrived_at_target.emit()
 	else:
 		_watch_stuck(delta)
+
+
+# Turns the body's yaw toward desired by at most TURN_SPEED_DEGREES per second around the
+# global UP axis: a facing change is a visible turn at a bounded rate. A desired direction
+# with no horizontal length leaves the facing alone.
+func _turn_toward(desired: Vector3, delta: float) -> void:
+	var flat_desired := Vector3(desired.x, 0.0, desired.z)
+	if flat_desired.length_squared() < 0.000001:
+		return
+	var forward: Vector3 = -global_transform.basis.z
+	var flat_forward := Vector3(forward.x, 0.0, forward.z)
+	if flat_forward.length_squared() < 0.000001:
+		return
+	# The yaw of a forward of (-sin yaw, 0, -cos yaw); the wrapped difference is the shortest
+	# signed turn, clamped to the step the rate allows this physics frame.
+	var yaw_error := wrapf(
+		atan2(-flat_desired.x, -flat_desired.z) - atan2(-flat_forward.x, -flat_forward.z), -PI, PI
+	)
+	var step := clampf(
+		yaw_error, -deg_to_rad(TURN_SPEED_DEGREES) * delta, deg_to_rad(TURN_SPEED_DEGREES) * delta
+	)
+	if step == 0.0:
+		return
+	var turned := global_transform
+	turned.basis = Basis(Vector3.UP, step) * turned.basis
+	global_transform = turned
 
 
 # The stuck rule's watch: a zombie with no path progress toward a target outside the melee
