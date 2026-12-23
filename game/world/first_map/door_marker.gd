@@ -9,3 +9,7 @@ extends Node3D
 @export var cost: int = 0
 ## The room node the door opens into.
 @export var opens_to: NodePath
+## Whether the economy (#8) has bought this door open: it sets this on purchase. While the
+## door is unbought, the room's escape gap gates player re-entry at the gap (issue #14's
+## ruling); the marker itself carries no logic — the gate reads this and the economy writes it.
+@export var bought: bool = false

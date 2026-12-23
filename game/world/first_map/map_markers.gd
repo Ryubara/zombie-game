@@ -8,6 +8,22 @@ extends Node3D
 ## `CampPoint` (plain `Node3D`s). A scene node can only carry the primary class of a script
 ## file, so each kind needs its own file; this one holds the helpers that read them.
 
+## The standing player's eye height in metres: the map's visibility tests cast their rays
+## at it and the capture tours film at it, so the sweep covers what the tests assert. The
+## player capsule stands 1.8 m (main.tscn), so the eye sits near the top of the head.
+const PLAYER_EYE_M := 1.7
+## A floor block's top face sits at floor level, y 0 (the ring and room floors are 1 m
+## blocks centred on y -0.5), within this tolerance.
+const FLOOR_TOP_TOLERANCE_M := 0.01
+
+
+## True when the node is a floor block: its measured box's top face is at floor level.
+## The map's solid sets exclude a Ring child only when it is one — anything else
+## standing under Ring is wall or prop geometry, solid and not walkable (issue #20's
+## narrowing of the whole-Ring-subtree exclusion).
+static func is_floor_block(node: Node3D) -> bool:
+	return world_aabb(node).end.y <= FLOOR_TOP_TOLERANCE_M
+
 
 ## The world-space axis-aligned box of a marker or block: its mesh, or its collision shapes
 ## when it has no mesh (a spawn volume is a shape only). Only box-shaped collisions are

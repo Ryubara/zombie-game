@@ -10,9 +10,6 @@
 ## the export leaves out, and nothing in the game refers to it.
 extends Node
 
-## The camera's eye height in metres, the same standing-player height the kiting and
-## hidden-route tours film at.
-const EYE_M := 1.7
 ## Metres between the camera's steps along the ring loop.
 const RING_STEP_M := 4.0
 ## Metres between the camera's steps along an escape route.
@@ -99,7 +96,7 @@ func _build_shots() -> void:
 		var steps := int(ceil(from.distance_to(to) / RING_STEP_M))
 		for s in steps:
 			var p := from.lerp(to, float(s) / float(steps))
-			ring_samples.append(Vector3(p.x, EYE_M, p.y))
+			ring_samples.append(Vector3(p.x, MARKERS.PLAYER_EYE_M, p.y))
 	for i in range(ring_samples.size()):
 		var look := ring_samples[mini(i + 1, ring_samples.size() - 1)]
 		if look.distance_to(ring_samples[i]) < 0.01:
@@ -119,10 +116,10 @@ func _build_shots() -> void:
 		var outward := (door_pos - room_centre).normalized()
 		var eye := Vector3(
 			door_pos.x + outward.x * DOOR_VIEW_OFF_M,
-			EYE_M,
+			MARKERS.PLAYER_EYE_M,
 			door_pos.y + outward.y * DOOR_VIEW_OFF_M
 		)
-		var target := Vector3(door_pos.x, EYE_M, door_pos.y)
+		var target := Vector3(door_pos.x, MARKERS.PLAYER_EYE_M, door_pos.y)
 		for _hold in DOOR_HOLD_FRAMES:
 			_shots.append({"pos": eye, "look": target})
 	# Pass 3: each camp room's escape route, walked from its mouth to its landing.
@@ -133,7 +130,7 @@ func _build_shots() -> void:
 		var points: Array[Vector3] = []
 		for waypoint in route.get_children():
 			var p: Vector3 = waypoint.global_position
-			points.append(Vector3(p.x, EYE_M, p.z))
+			points.append(Vector3(p.x, MARKERS.PLAYER_EYE_M, p.z))
 		var samples := _walk_polyline(points)
 		for i in range(samples.size()):
 			var look := samples[mini(i + 1, samples.size() - 1)]

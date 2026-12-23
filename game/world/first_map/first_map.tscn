@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://world/blocks/proto_block.tscn" id="blk"]
 [ext_resource type="Material" path="res://assets/materials/prototype/prototype_floor.tres" id="floor"]
@@ -7,9 +7,13 @@
 [ext_resource type="Script" path="res://world/first_map/spawn_volume.gd" id="spawn"]
 [ext_resource type="Script" path="res://world/first_map/landmark.gd" id="landmark"]
 [ext_resource type="Script" path="res://world/first_map/camp_point.gd" id="camp"]
+[ext_resource type="Script" path="res://world/first_map/escape_gate.gd" id="gate"]
 
 [sub_resource type="BoxShape3D" id="spawn_box"]
 size = Vector3(6, 4, 6)
+
+[sub_resource type="BoxShape3D" id="gate_box"]
+size = Vector3(1.5, 4, 1.5)
 
 [node name="FirstMap" type="Node3D"]
 
@@ -98,20 +102,22 @@ script = ExtResource("landmark")
 ; arrives through the priced door and reaches the camp area by a corridor the camp point
 ; cannot see into. The route hugs the arena ring's outside: the north strip behind the
 ; ring's north stubs, the west strip behind its west stub, ending at the ring's
-; south-west corner, 4.95 m from the camp point.
+; south-west corner, 4.95 m from the camp point. Both legs run at the centre of their
+; 2 m corridor — 1.0 m clear each side (issue #20's nudge off the wall faces; the
+; supervisor ruled the corridor centre over the ledger's ~-22.75 figure).
 [node name="HiddenRoute" type="Node3D" parent="Rooms/RoomNorthWest"]
 
 [node name="Waypoint1" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -23.5)
 
 [node name="Waypoint2" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -23)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -22)
 
 [node name="Waypoint3" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -23)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -22)
 
 [node name="Waypoint4" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -4.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -4.5)
 
 [node name="Waypoint5" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0, -4.5)
@@ -367,11 +373,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 0, 3)
 ; (maintainer ruling 2026-12-23; a later task may add east/west doors or rule the
 ; distribution). The bound is a search radius, NOT a walkability promise: #7 must not
 ; assume volume-to-door is walkable within it. Each box clears every floor and wall by
-; at least 0.5 m (pinned); the built clearance is 1.0 m.
+; at least 0.5 m (pinned); the built clearance is 1.0 m. The boxes sit 0.5 m above the
+; ring's top (y 0): the y-span carries its own margin instead of resting on the z-gap
+; alone, where any floor raise at all used to overlap the boxes with the floor plane
+; (issue #20's deferred minor).
 [node name="SpawnVolumes" type="Node3D" parent="."]
 
 [node name="SpawnVolumeNorthWestA" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2, -34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2.5, -34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomNorthWest/Door")
 
@@ -379,7 +388,7 @@ gates_to = NodePath("../../Rooms/RoomNorthWest/Door")
 shape = SubResource("spawn_box")
 
 [node name="SpawnVolumeNorthWestB" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2, -34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.5, -34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomNorthWest/Door")
 
@@ -387,7 +396,7 @@ gates_to = NodePath("../../Rooms/RoomNorthWest/Door")
 shape = SubResource("spawn_box")
 
 [node name="SpawnVolumeNorthEastA" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2, -34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.5, -34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomNorthEast/Door")
 
@@ -395,7 +404,7 @@ gates_to = NodePath("../../Rooms/RoomNorthEast/Door")
 shape = SubResource("spawn_box")
 
 [node name="SpawnVolumeNorthEastB" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2, -34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.5, -34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomNorthEast/Door")
 
@@ -403,7 +412,7 @@ gates_to = NodePath("../../Rooms/RoomNorthEast/Door")
 shape = SubResource("spawn_box")
 
 [node name="SpawnVolumeSouthWestA" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2, 34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2.5, 34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomSouthWest/Door")
 
@@ -411,7 +420,7 @@ gates_to = NodePath("../../Rooms/RoomSouthWest/Door")
 shape = SubResource("spawn_box")
 
 [node name="SpawnVolumeSouthWestB" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2, 34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.5, 34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomSouthWest/Door")
 
@@ -419,7 +428,7 @@ gates_to = NodePath("../../Rooms/RoomSouthWest/Door")
 shape = SubResource("spawn_box")
 
 [node name="SpawnVolumeSouthEastA" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2, 34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.5, 34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomSouthEast/Door")
 
@@ -427,7 +436,7 @@ gates_to = NodePath("../../Rooms/RoomSouthEast/Door")
 shape = SubResource("spawn_box")
 
 [node name="SpawnVolumeSouthEastB" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2, 34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.5, 34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomSouthEast/Door")
 
@@ -595,6 +604,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 0, -17.75)
 [node name="Waypoint4" type="Node3D" parent="Rooms/RoomNorthWest/EmergencyRoute"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 0, -17.75)
 
+; The gap's player re-entry gate (issue #14's ruling, #20): it senses characters but never
+; physically blocks, so the gap stays a physical opening and zombies keep both directions.
+; While the room's door is unbought, a Player-group body crossing inward is stopped at the
+; gap's outer face; a bought door carries the player both ways. See escape_gate.gd.
+[node name="EscapeGate" type="Area3D" parent="Rooms/RoomNorthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.75, 2, -17.75)
+; SENSORS on the layer, characters on the mask, as `core/physics_layers/physics_layers.gd`
+; names them: no character's mask lists SENSORS, so the gate blocks nobody physically.
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("gate")
+door = NodePath("../Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rooms/RoomNorthWest/EscapeGate"]
+shape = SubResource("gate_box")
+
 [node name="ChokeDoorNorthEast" type="Node3D" parent="Rooms/RoomNorthEast" groups=["ChokeCorridor"]]
 metadata/clear_width_m = 1.5
 
@@ -622,6 +647,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, -17.75)
 
 [node name="Waypoint4" type="Node3D" parent="Rooms/RoomNorthEast/EmergencyRoute"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -17.75)
+
+; This room's player re-entry gate at the gap (RoomNorthWest/EscapeGate carries the note).
+[node name="EscapeGate" type="Area3D" parent="Rooms/RoomNorthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.75, 2, -17.75)
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("gate")
+door = NodePath("../Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rooms/RoomNorthEast/EscapeGate"]
+shape = SubResource("gate_box")
 
 [node name="ChokeDoorSouthWest" type="Node3D" parent="Rooms/RoomSouthWest" groups=["ChokeCorridor"]]
 metadata/clear_width_m = 1.5
@@ -651,6 +687,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 0, 17.75)
 [node name="Waypoint4" type="Node3D" parent="Rooms/RoomSouthWest/EmergencyRoute"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 0, 17.75)
 
+; This room's player re-entry gate at the gap (RoomNorthWest/EscapeGate carries the note).
+[node name="EscapeGate" type="Area3D" parent="Rooms/RoomSouthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.75, 2, 17.75)
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("gate")
+door = NodePath("../Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rooms/RoomSouthWest/EscapeGate"]
+shape = SubResource("gate_box")
+
 [node name="ChokeDoorSouthEast" type="Node3D" parent="Rooms/RoomSouthEast" groups=["ChokeCorridor"]]
 metadata/clear_width_m = 1.5
 
@@ -678,3 +725,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 17.75)
 
 [node name="Waypoint4" type="Node3D" parent="Rooms/RoomSouthEast/EmergencyRoute"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, 17.75)
+
+; This room's player re-entry gate at the gap (RoomNorthWest/EscapeGate carries the note).
+[node name="EscapeGate" type="Area3D" parent="Rooms/RoomSouthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.75, 2, 17.75)
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("gate")
+door = NodePath("../Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rooms/RoomSouthEast/EscapeGate"]
+shape = SubResource("gate_box")
