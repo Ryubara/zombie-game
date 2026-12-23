@@ -1,0 +1,99 @@
+class_name Player
+extends CharacterBody3D
+## The player rig: a capsule body in the main scene, carried by the physics engine and followed
+## by its own `PlayerCamera` (a PhantomCamera3D the host prefers over the menu's ViewCamera).
+## The controller's states -- movement, combat, interact -- grow on this skeleton one issue at a
+## time (docs/design/controller.md); every constant below is a pinned figure from
+## docs/design/numbers.md or the controller plan, used verbatim.
+
+## Walk speed in metres per second.
+const WALK_SPEED := 4.0
+## Sprint speed in metres per second (about 1.6x the walk).
+const SPRINT_SPEED := 6.4
+## Seconds of sprint the budget holds before the player drops to walk.
+const SPRINT_BUDGET := 5.0
+## How fast the budget recharges after the sprint is released, as a multiple of the drain.
+const SPRINT_RECHARGE_RATE := 1.0
+## Seconds of reduced accuracy after releasing a sprint (the sprint-out tax).
+const SPRINT_OUT_TAX := 0.25
+## Spread added per shot fired past the first-shot contract, in degrees.
+const SPREAD_PER_SHOT_DEG := 0.4
+## Spread recovered per second while the player is settled, in degrees.
+const SPREAD_RECOVERY_DEG_PER_SEC := 2.0
+## The factor on the weapon's base reload time when the magazine was empty (vs tactical).
+const RELOAD_EMPTY_FACTOR := 1.4
+## Seconds from the start of a reload the player may cancel it.
+const RELOAD_CANCEL_WINDOW := 0.3
+## Move-speed factor while aiming down sights.
+const ADS_MOVE_FACTOR := 0.6
+## Spread factor while aiming down sights: ADS reads the shot cone at a quarter of the hip
+## spread of the same state.
+const ADS_SPREAD_FACTOR := 0.25
+## The camera's field of view at rest, in degrees.
+const BASE_FOV := 60.0
+## The camera's field of view while aiming down sights, in degrees.
+const ADS_FOV := 48.0
+## Seconds the camera fov takes to tween between the base fov and the ADS fov.
+const ADS_FOV_TWEEN_SEC := 0.15
+## Seconds a common interact hold takes (ammo pickup, boarding a window).
+const INTERACT_HOLD_COMMON := 0.4
+## Seconds a priced interact hold takes (wall buy, door): the confirm prevents losing
+## currency by accident.
+const INTERACT_HOLD_PRICED := 0.5
+## Seconds a revive hold takes: the long, cancellable-by-damage tension device.
+const INTERACT_HOLD_REVIVE := 1.5
+## The player's health at full: the base every run starts and regens back to.
+const MAX_HEALTH := 100.0
+## Seconds without damage before health starts regenerating; every hit resets the delay.
+const REGEN_DELAY := 4.0
+## Health regenerated per second once the delay has passed, up to the maximum.
+const REGEN_RATE := 50.0
+## The speed the downed body crawls at, in metres per second.
+const CRAWL_SPEED := 1.0
+## Seconds the solo self-revive hold takes: once per run, then a down is death.
+const SELF_REVIVE_HOLD := 10.0
+
+## Whether the player aims down sights now: the input layer holds and releases it. Setting it
+## propagates to the movement state (the slowed walk) and tweens the camera lens fov between the
+## pinned base and ADS fovs.
+var is_aiming := false:
+	set(value):
+		if value == is_aiming:
+			return
+		is_aiming = value
+		movement.is_aiming = value
+		_tween_fov()
+
+## The fov tween in flight, replaced on every aim change. Public so a test can wait on its
+## completion (`is_running()`) instead of guessing a frame count: the tween advances by wall
+## time, so any fixed frame count lands mid-tween at frame rates other than 60.
+var fov_tween: Tween
+
+## The body this script drives; later systems reach the player through it.
+@onready var body: CharacterBody3D = self
+
+## The movement state -- walk, sprint and the sprint budget -- this rig grows first.
+@onready var movement := PlayerMovement.new(self)
+## The combat state -- hip spread, the sprint-out tax and the deterministic recoil read.
+@onready var combat := PlayerCombat.new(self, movement)
+## The interact state -- the timed holds, the priced confirm and their cancels.
+@onready var interact := PlayerInteract.new(self, movement)
+## The health state -- base health, the delayed regen and the downed state -- built last: it
+## drives the movement, combat and interact states it gates.
+@onready var health := PlayerHealth.new(movement, combat, interact)
+## The rig camera the host follows: its lens fov tweens with the aim.
+@onready var player_camera: PhantomCamera3D = get_node_or_null("PlayerCamera")
+
+
+## Tweens the rig camera's lens fov to the ADS or the base fov over the pinned tween time.
+func _tween_fov() -> void:
+	var lens = null
+	if player_camera != null:
+		lens = player_camera.camera_3d_resource
+	if lens == null:
+		return
+	if fov_tween != null and fov_tween.is_valid():
+		fov_tween.kill()
+	var target := ADS_FOV if is_aiming else BASE_FOV
+	fov_tween = create_tween()
+	fov_tween.tween_property(lens, "fov", target, ADS_FOV_TWEEN_SEC)

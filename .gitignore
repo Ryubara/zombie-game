@@ -20,3 +20,6 @@ game/reports/
 
 # Python bytecode
 __pycache__/
+
+# Superpowers SDD workspace (ledgers, briefs, reports): scratch, never committed
+.superpowers/
