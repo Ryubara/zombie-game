@@ -3,7 +3,7 @@
 extends GdUnitTestSuite
 
 
-func test_main_scene_shows_the_prototype_level_through_a_current_camera() -> void:
+func test_main_scene_shows_the_first_map_through_a_current_camera() -> void:
 	var runner := scene_runner("res://main.tscn")
 	await await_idle_frame()
 	var scene := runner.scene()

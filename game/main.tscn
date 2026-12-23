@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://world/prototype/prototype_level.tscn" id="1_level"]
+[ext_resource type="PackedScene" path="res://world/first_map/first_map.tscn" id="1_level"]
 [ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="2_host"]
 [ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="3_pcam"]
 [ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/camera_3d_resource.gd" id="4_lens"]
@@ -8,6 +8,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/wind/wind_soft_1.ogg" id="6_wind"]
 [ext_resource type="Script" path="res://ui/probe/web_probe.gd" id="7_probe"]
 [ext_resource type="Script" path="res://gameplay/player/player.gd" id="8_player"]
+[ext_resource type="Script" path="res://main.gd" id="9_main"]
+[ext_resource type="Script" path="res://gameplay/spawn/spawn_director.gd" id="10_director"]
+[ext_resource type="Script" path="res://gameplay/rounds/round_runner.gd" id="11_runner"]
 
 [sub_resource type="Resource" id="Resource_lens"]
 script = ExtResource("4_lens")
@@ -22,6 +25,7 @@ radius = 0.4
 height = 1.8
 
 [node name="Main" type="Node"]
+script = ExtResource("9_main")
 
 [node name="AudioSettings" type="Node" parent="."]
 script = ExtResource("5_audio")
@@ -33,10 +37,19 @@ bus = &"Ambient"
 
 [node name="Level" parent="." instance=ExtResource("1_level")]
 
+[node name="SpawnDirector" type="Node" parent="."]
+script = ExtResource("10_director")
+
+[node name="RoundRunner" type="Node" parent="."]
+script = ExtResource("11_runner")
+
 ; The escape gaps' re-entry gate (world/first_map/escape_gate.gd) recognises the player by
 ; this group, as the rooms carry CampRoom and the chokes carry ChokeCorridor.
 [node name="Player" type="CharacterBody3D" parent="." groups=["Player"]]
-position = Vector3(0, 0.9, 0)
+; The coordinator ruling (2026-12-23, option A — full wiring): the player spawns on the
+; exterior ring south of the RoomSouthWest door, facing it (-Z toward the door at
+; (-12, 0, 23.5)).
+position = Vector3(-12, 0.9, 26)
 ; CHARACTERS on the layer, CHARACTER_MASK (WORLD | PROPS) on the mask and on the platform floor
 ; layers, as `core/physics_layers/physics_layers.gd` names them (Godot's default floor layers
 ; would set every bit, which the project does not name).
