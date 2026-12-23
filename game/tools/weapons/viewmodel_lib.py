@@ -171,6 +171,18 @@ class Builder:
         return obj
 
 
+def placeholder_hand(b, palm_centre, palm_size, wrist, elbow, band_centre=None, band_size=(0.022, 0.05, 0.022)):
+    """One blocky placeholder hand, the same on every view model: a Skin palm box on the grip or furniture, an
+    optional Skin finger band across it, a Skin forearm cylinder to `elbow` and a DarkGrey cuff at the wrist.
+    No fingers, no rig (the design's builder decision: a floating weapon in first person reads broken)."""
+    b.box(palm_centre, palm_size, "Skin", bevel=BEVEL)
+    if band_centre is not None:
+        b.box(band_centre, band_size, "Skin", bevel=SMALL_BEVEL)
+    wrist, elbow = Vector(wrist), Vector(elbow)
+    b.cyl(wrist, elbow, 0.023, "Skin", segs=8)
+    b.cyl(wrist, wrist + (elbow - wrist) * 0.3, 0.026, "DarkGrey", segs=8)
+
+
 def add_empty(name, location, rotation=(0.0, 0.0, 0.0), parent=None, size=0.04):
     """A socket empty (a `Muzzle` or an `Eject`): the model's contract, read by gameplay code, never an offset
     typed in code. Empties are not exported as meshes; the glTF exporter keeps them as nodes."""

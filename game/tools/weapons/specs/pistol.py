@@ -30,15 +30,17 @@ def _grip_prism(b, colour, inset, y0, y1, bevel):
 
 
 def _hand(b, side, wrist, elbow, band_x, band_z):
-    """One placeholder hand: a Skin palm box on the grip's `side` (+1 right, -1 left), a finger band across the
-    grip's front, a Skin forearm cylinder to `elbow` and a DarkGrey cuff at the wrist. No fingers, no rig."""
+    """One placeholder hand on the pistol's grip: the palm on the grip's `side` (+1 right, -1 left), the finger
+    band across the grip's front, the forearm and cuff from the library's shared helper."""
     s = side
-    palm_centre = (0.03, s * 0.03, band_z + 0.025)
-    b.box(palm_centre, (0.06, 0.034, 0.07), "Skin", bevel=lib.BEVEL)
-    b.box((band_x, s * 0.008, band_z), (0.022, 0.05, 0.022), "Skin", bevel=lib.SMALL_BEVEL)
-    b.cyl(wrist, elbow, 0.023, "Skin", segs=8)
-    cuff_end = tuple(wrist[i] + (elbow[i] - wrist[i]) * 0.3 for i in range(3))
-    b.cyl(wrist, cuff_end, 0.026, "DarkGrey", segs=8)
+    lib.placeholder_hand(
+        b,
+        palm_centre=(0.03, s * 0.03, band_z + 0.025),
+        palm_size=(0.06, 0.034, 0.07),
+        wrist=wrist,
+        elbow=elbow,
+        band_centre=(band_x, s * 0.008, band_z),
+    )
 
 
 def body(b):
