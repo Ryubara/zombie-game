@@ -52,6 +52,9 @@ const REGEN_RATE := 50.0
 const CRAWL_SPEED := 1.0
 ## Seconds the solo self-revive hold takes: once per run, then a down is death.
 const SELF_REVIVE_HOLD := 3.0
+## The group the damage entry watches: every Zombie joins it in its `_init`, and the rig
+## connects each member's landed swing as it appears (issue #12).
+const ZOMBIE_GROUP := &"zombies"
 ## The largest physics delta one step accepts: the non-negative floor is the wiring contract
 ## (a negative delta would grow the sprint budget, issue #12), the cap drops a hitch spike.
 const MAX_DELTA := 0.1
@@ -88,6 +91,14 @@ var fov_tween: Tween
 @onready var health := PlayerHealth.new(movement, combat, interact)
 ## The rig camera the host follows: its lens fov tweens with the aim.
 @onready var player_camera: PhantomCamera3D = get_node_or_null("PlayerCamera")
+
+
+func _ready() -> void:
+	# The damage entry: connect the zombies already in the tree, and watch for the ones the
+	# spawner (issue #7) adds later.
+	get_tree().node_added.connect(_watch_node)
+	for node in get_tree().get_nodes_in_group(ZOMBIE_GROUP):
+		_watch_zombie(node)
 
 
 ## Tweens the rig camera's lens fov to the ADS or the base fov over the pinned tween time.
@@ -150,3 +161,31 @@ func _move_direction() -> Vector3:
 		&"move_left", &"move_right", &"move_back", &"move_forward", MOVE_DEADZONE
 	)
 	return global_basis * Vector3(stick.x, 0.0, -stick.y)
+
+
+## The rig's damage entry (issue #12): a landed zombie swing aimed at the player chips the
+## health state, which refuses damage while the player is downed.
+func take_damage(amount: float) -> void:
+	health.damage(amount)
+
+
+## Whether the horde's targeting must skip the rig now: downed players are ignored (the
+## settled design, numbers.md targeting), which is how `ZombieMelee.can_attack` reads it.
+func is_downed() -> bool:
+	return health.is_downed
+
+
+func _watch_node(node: Node) -> void:
+	if node.is_in_group(ZOMBIE_GROUP):
+		_watch_zombie(node)
+
+
+func _watch_zombie(node: Node) -> void:
+	var zombie := node as Zombie
+	if zombie != null and not zombie.hit_landed.is_connected(_on_zombie_hit):
+		zombie.hit_landed.connect(_on_zombie_hit)
+
+
+func _on_zombie_hit(target: Node3D, damage: int) -> void:
+	if target == self:
+		take_damage(float(damage))

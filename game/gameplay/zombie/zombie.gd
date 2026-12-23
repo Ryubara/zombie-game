@@ -61,6 +61,9 @@ var _stuck_seconds := 0.0
 
 func _init() -> void:
 	melee = ZombieMelee.new(self)
+	# The rig's damage entry (issue #12) watches this group: it connects every member's
+	# landed swing and routes the hits aimed at itself to its health state.
+	add_to_group(&"zombies")
 
 
 # Draws the round's speed roll, falls into its tier and takes that tier's speed. An unknown
