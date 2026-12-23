@@ -70,6 +70,7 @@ camp loop and never in a player's line of sight.
 | Damage per hit | 50, constant across rounds | [Zombie Charts](https://www.callofdutyzombies.com/topic/137395-zombie-charts/) |
 | Melee range | ~1.6 m, 60° yaw cone | BO3 source `zombie.gsh` (bo3explorer.zeroy.com) |
 | Attack cooldown | **decision:** one swing per animation cycle, 1.0 s | the reference's figure was never published (research gap); ours is set so two zombies flanking a corner are survivable and three are not |
+| Turn rate | **decision:** 540 °/s bounded yaw turn (chase faces travel, within reach faces target) | our design call — the reference pins the 60° cone but not facing; a 180° flip takes 1/3 s |
 | Targeting | Chase the nearest living player; ignore downed players | [CoD Wiki: Zombie](https://callofduty.fandom.com/wiki/Zombie) |
 | Pathfinding | Navmesh crowd agents with separation; clustering is emergent, never scripted | [BOZ Redux docs](https://boz-redux.com/docs/how-the-game-works.html) |
 
