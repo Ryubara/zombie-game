@@ -61,8 +61,7 @@ const ZOMBIE_GROUP := &"zombies"
 const BOARDED_WINDOW_GROUP := &"boarded_windows"
 ## The flat reach (in metres) from the body to a boarded window the interact key starts a
 ## repair on: controller.md pins the hold durations but no reach, so this is a ledgered
-## figure — one body-length off the window's wall line, the same reach the map tests use
-## for a door mouth.
+## figure — one body-length off the window's wall line; no pinned precedent to cite.
 const BOARD_REPAIR_REACH_M := 2.5
 ## The largest physics delta one step accepts: the non-negative floor is the wiring contract
 ## (a negative delta would grow the sprint budget, issue #12), the cap drops a hitch spike.
