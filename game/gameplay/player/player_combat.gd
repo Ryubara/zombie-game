@@ -44,6 +44,9 @@ signal reload_cancelled
 var body: CharacterBody3D
 ## The movement state: an active sprint blocks fire, and its end by release arms the tax.
 var movement: PlayerMovement
+## Whether the player is downed now: the health state flips it on the way down and off on
+## the revive; fire is blocked while it is on.
+var is_downed := false
 ## The equipped weapon's data; the equip flow sets it from the five classes.
 var weapon: WeaponData = WeaponData.pistol()
 ## Rounds left in the magazine; fire consumes, a completed reload refills from the reserve.
@@ -79,9 +82,9 @@ func _init(body_to_drive: CharacterBody3D, movement_state: PlayerMovement) -> vo
 
 
 ## Fires one shot. Returns false -- and emits `fire_blocked` -- while the sprint is active,
-## while a reload runs, or with an empty magazine.
+## while a reload runs, while the player is downed, or with an empty magazine.
 func fire() -> bool:
-	if movement.is_sprinting or is_reloading or rounds_in_mag <= 0:
+	if is_downed or movement.is_sprinting or is_reloading or rounds_in_mag <= 0:
 		fire_blocked.emit()
 		return false
 	# The first-shot contract: a settled burst's first shot flies the current spread (zero
@@ -117,12 +120,14 @@ func reload() -> bool:
 	return true
 
 
-## Cancels the running reload. Allowed only inside the pinned cancel window from the start;
-## a cancel restores fire at once. Returns false when no reload runs or the window closed.
-func cancel_reload() -> bool:
+## Cancels the running reload. The player's own cancel is allowed only inside the pinned
+## cancel window from the start and restores fire at once; `force` bypasses the window -- the
+## downed state owns the body and clears the reload whatever the window says. Returns false
+## when no reload runs (or the window closed and `force` is false).
+func cancel_reload(force: bool = false) -> bool:
 	if not is_reloading:
 		return false
-	if _reload_elapsed > Player.RELOAD_CANCEL_WINDOW:
+	if not force and _reload_elapsed > Player.RELOAD_CANCEL_WINDOW:
 		return false
 	is_reloading = false
 	reload_cancelled.emit()

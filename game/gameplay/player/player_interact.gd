@@ -23,6 +23,9 @@ signal interact_cancelled
 var body: CharacterBody3D
 ## The movement state: a running hold blocks its movement input.
 var movement: PlayerMovement
+## Whether the player is downed now: the health state flips it on the way down and off on
+## the revive; the downed state owns the body, so no hold starts while it is on.
+var is_downed := false
 ## The points source, injected as `(cost: int) -> bool` (issue #8 wires the real economy).
 var points_source: Callable
 
@@ -50,8 +53,11 @@ func _init(body_to_drive: CharacterBody3D, movement_state: PlayerMovement) -> vo
 
 ## Starts a hold for `action`: it takes `hold` seconds (the action class pins the duration),
 ## reports `cost` as the priced confirm (0 for a common or revive action), and blocks
-## movement input while it runs. Starting a hold replaces any hold already running.
+## movement input while it runs. Starting a hold replaces any hold already running. A no-op
+## while the player is downed: the downed state owns the body and blocks interact.
 func begin_interact(action: StringName, hold: float, cost: int) -> void:
+	if is_downed:
+		return
 	_interacting = true
 	_action = action
 	_hold = hold
@@ -70,7 +76,7 @@ func cancel_interact() -> void:
 
 
 ## Damage ends any running hold at once (controller.md: movement blocked while held, damage
-## cancels). The downed state owns the body from here -- wiring that is a later issue.
+## cancels): the health state calls this on every hit that lands.
 func notify_damage() -> void:
 	cancel_interact()
 

@@ -42,6 +42,16 @@ const INTERACT_HOLD_COMMON := 0.4
 const INTERACT_HOLD_PRICED := 0.5
 ## Seconds a revive hold takes: the long, cancellable-by-damage tension device.
 const INTERACT_HOLD_REVIVE := 1.5
+## The player's health at full: the base every run starts and regens back to.
+const MAX_HEALTH := 100.0
+## Seconds without damage before health starts regenerating; every hit resets the delay.
+const REGEN_DELAY := 4.0
+## Health regenerated per second once the delay has passed, up to the maximum.
+const REGEN_RATE := 50.0
+## The speed the downed body crawls at, in metres per second.
+const CRAWL_SPEED := 1.0
+## Seconds the solo self-revive hold takes: once per run, then a down is death.
+const SELF_REVIVE_HOLD := 10.0
 
 ## Whether the player aims down sights now: the input layer holds and releases it. Setting it
 ## propagates to the movement state (the slowed walk) and tweens the camera lens fov between the
@@ -66,6 +76,9 @@ var _fov_tween: Tween
 @onready var combat := PlayerCombat.new(self, movement)
 ## The interact state -- the timed holds, the priced confirm and their cancels.
 @onready var interact := PlayerInteract.new(self, movement)
+## The health state -- base health, the delayed regen and the downed state -- built last: it
+## drives the movement, combat and interact states it gates.
+@onready var health := PlayerHealth.new(movement, combat, interact)
 ## The rig camera the host follows: its lens fov tweens with the aim.
 @onready var player_camera: PhantomCamera3D = get_node_or_null("PlayerCamera")
 

@@ -57,6 +57,17 @@ var is_aiming: bool:
 		_aiming = value
 		speed_changed.emit(current_speed())
 
+## Whether the downed crawl is active: the downed health state flips it on and off, and
+## while it is on the body moves at the pinned crawl speed whatever the sprint or aim holds
+## say. It is its own flag kept apart from the sprint hold -- the sprint's getter and setter
+## do not round-trip while the budget is exhausted, so the crawl never rides on them.
+var is_crawling := false:
+	set(value):
+		if value == is_crawling:
+			return
+		is_crawling = value
+		speed_changed.emit(current_speed())
+
 ## The sprint hold, as the input layer sets it; the budget can end the sprint while the hold
 ## goes on, so the hold and the active sprint are kept apart.
 var _sprint_held := false
@@ -70,10 +81,12 @@ func _init(body_to_drive: CharacterBody3D) -> void:
 	body = body_to_drive
 
 
-## The speed the body moves at now: the walk speed times the weapon factor, sprinted at the
-## sprint multiplier the pinned speeds derive (SPRINT_SPEED / WALK_SPEED), and slowed at the
-## pinned ADS move factor while aiming.
+## The speed the body moves at now: the pinned crawl speed while downed, else the walk speed
+## times the weapon factor, sprinted at the sprint multiplier the pinned speeds derive
+## (SPRINT_SPEED / WALK_SPEED), and slowed at the pinned ADS move factor while aiming.
 func current_speed() -> float:
+	if is_crawling:
+		return Player.CRAWL_SPEED
 	var speed := Player.WALK_SPEED * weapon_move_factor
 	if _sprinting:
 		speed *= Player.SPRINT_SPEED / Player.WALK_SPEED
