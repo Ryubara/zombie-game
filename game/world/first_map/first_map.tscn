@@ -54,9 +54,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2, -23.5)
 size = Vector3(11, 4, 1)
 material = ExtResource("wall")
 
-[node name="WallWest" parent="Rooms/RoomNorthWest" instance=ExtResource("blk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 2, -12)
-size = Vector3(1, 4, 24)
+[node name="WallWestA" parent="Rooms/RoomNorthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 2, -21.25)
+size = Vector3(1, 4, 5.5)
+material = ExtResource("wall")
+
+[node name="WallWestB" parent="Rooms/RoomNorthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 2, -8.5)
+size = Vector3(1, 4, 17)
 material = ExtResource("wall")
 
 [node name="WallEast" parent="Rooms/RoomNorthWest" instance=ExtResource("blk")]
@@ -105,9 +110,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 2, -12)
 size = Vector3(1, 4, 24)
 material = ExtResource("wall")
 
-[node name="WallEast" parent="Rooms/RoomNorthEast" instance=ExtResource("blk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 2, -12)
-size = Vector3(1, 4, 24)
+[node name="WallEastA" parent="Rooms/RoomNorthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 2, -21.25)
+size = Vector3(1, 4, 5.5)
+material = ExtResource("wall")
+
+[node name="WallEastB" parent="Rooms/RoomNorthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 2, -8.5)
+size = Vector3(1, 4, 17)
 material = ExtResource("wall")
 
 [node name="WallSouth" parent="Rooms/RoomNorthEast" instance=ExtResource("blk")]
@@ -141,9 +151,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2, 0.5)
 size = Vector3(24, 4, 1)
 material = ExtResource("wall")
 
-[node name="WallWest" parent="Rooms/RoomSouthWest" instance=ExtResource("blk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 2, 12)
-size = Vector3(1, 4, 24)
+[node name="WallWestA" parent="Rooms/RoomSouthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 2, 8.5)
+size = Vector3(1, 4, 17)
+material = ExtResource("wall")
+
+[node name="WallWestB" parent="Rooms/RoomSouthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 2, 21.25)
+size = Vector3(1, 4, 5.5)
 material = ExtResource("wall")
 
 [node name="WallEast" parent="Rooms/RoomSouthWest" instance=ExtResource("blk")]
@@ -192,9 +207,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 2, 12)
 size = Vector3(1, 4, 24)
 material = ExtResource("wall")
 
-[node name="WallEast" parent="Rooms/RoomSouthEast" instance=ExtResource("blk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 2, 12)
-size = Vector3(1, 4, 24)
+[node name="WallEastA" parent="Rooms/RoomSouthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 2, 8.5)
+size = Vector3(1, 4, 17)
+material = ExtResource("wall")
+
+[node name="WallEastB" parent="Rooms/RoomSouthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 2, 21.25)
+size = Vector3(1, 4, 5.5)
 material = ExtResource("wall")
 
 [node name="WallSouth" parent="Rooms/RoomSouthEast" instance=ExtResource("blk")]
@@ -402,15 +422,19 @@ size = Vector3(0.25, 4, 1)
 material = ExtResource("wall")
 
 [node name="EmergencyRoute" type="Node3D" parent="Rooms/RoomNorthWest"]
+metadata/escape_gap_width_m = 1.5
 
 [node name="Waypoint1" type="Node3D" parent="Rooms/RoomNorthWest/EmergencyRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -21.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -21)
 
 [node name="Waypoint2" type="Node3D" parent="Rooms/RoomNorthWest/EmergencyRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0, -21.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, -17.75)
 
 [node name="Waypoint3" type="Node3D" parent="Rooms/RoomNorthWest/EmergencyRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -21.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 0, -17.75)
+
+[node name="Waypoint4" type="Node3D" parent="Rooms/RoomNorthWest/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 0, -17.75)
 
 [node name="ChokeDoorNorthEast" type="Node3D" parent="Rooms/RoomNorthEast" groups=["ChokeCorridor"]]
 metadata/clear_width_m = 1.5
@@ -426,15 +450,19 @@ size = Vector3(0.25, 4, 1)
 material = ExtResource("wall")
 
 [node name="EmergencyRoute" type="Node3D" parent="Rooms/RoomNorthEast"]
+metadata/escape_gap_width_m = 1.5
 
 [node name="Waypoint1" type="Node3D" parent="Rooms/RoomNorthEast/EmergencyRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -21.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -21)
 
 [node name="Waypoint2" type="Node3D" parent="Rooms/RoomNorthEast/EmergencyRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -21.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -17.75)
 
 [node name="Waypoint3" type="Node3D" parent="Rooms/RoomNorthEast/EmergencyRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -21.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, -17.75)
+
+[node name="Waypoint4" type="Node3D" parent="Rooms/RoomNorthEast/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -17.75)
 
 [node name="ChokeDoorSouthWest" type="Node3D" parent="Rooms/RoomSouthWest" groups=["ChokeCorridor"]]
 metadata/clear_width_m = 1.5
@@ -450,15 +478,19 @@ size = Vector3(0.25, 4, 1)
 material = ExtResource("wall")
 
 [node name="EmergencyRoute" type="Node3D" parent="Rooms/RoomSouthWest"]
+metadata/escape_gap_width_m = 1.5
 
 [node name="Waypoint1" type="Node3D" parent="Rooms/RoomSouthWest/EmergencyRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 21.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 21)
 
 [node name="Waypoint2" type="Node3D" parent="Rooms/RoomSouthWest/EmergencyRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0, 21.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, 17.75)
 
 [node name="Waypoint3" type="Node3D" parent="Rooms/RoomSouthWest/EmergencyRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 21.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 0, 17.75)
+
+[node name="Waypoint4" type="Node3D" parent="Rooms/RoomSouthWest/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 0, 17.75)
 
 [node name="ChokeDoorSouthEast" type="Node3D" parent="Rooms/RoomSouthEast" groups=["ChokeCorridor"]]
 metadata/clear_width_m = 1.5
@@ -474,12 +506,16 @@ size = Vector3(0.25, 4, 1)
 material = ExtResource("wall")
 
 [node name="EmergencyRoute" type="Node3D" parent="Rooms/RoomSouthEast"]
+metadata/escape_gap_width_m = 1.5
 
 [node name="Waypoint1" type="Node3D" parent="Rooms/RoomSouthEast/EmergencyRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 21.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 21)
 
 [node name="Waypoint2" type="Node3D" parent="Rooms/RoomSouthEast/EmergencyRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 21.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, 17.75)
 
 [node name="Waypoint3" type="Node3D" parent="Rooms/RoomSouthEast/EmergencyRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 21.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 17.75)
+
+[node name="Waypoint4" type="Node3D" parent="Rooms/RoomSouthEast/EmergencyRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, 17.75)

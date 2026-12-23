@@ -1,5 +1,6 @@
-# The first map's blockout structure: one closed exterior ring, rooms that open only through
-# priced doors, and the tagged markers the later systems read.
+# The first map's blockout structure: one closed exterior ring, rooms that open only
+# through their priced door or their tagged emergency gap, and the tagged markers the
+# later systems read.
 extends GdUnitTestSuite
 
 const SCENE := "res://world/first_map/first_map.tscn"
@@ -14,7 +15,8 @@ const MIN_STEP_WIDTH_M := 2.0
 const DOOR_COST_MIN := 500
 const DOOR_COST_MAX := 1200
 ## A door gap is 2 m wide; a perimeter sample open to the walk belongs to the nearest door
-## within this reach (the gap's half-width plus a sample step).
+## gap, or to the room's tagged emergency gap (an EmergencyRoute waypoint), within this
+## reach (the gap's half-width plus a sample step).
 const DOOR_SAMPLE_REACH_M := 1.5
 ## How far past a door's centre the test looks for the ring floor a door opens onto.
 const OUTSIDE_DOOR_M := 1.5
@@ -151,7 +153,7 @@ func _step_contact_midpoint(a: AABB, b: AABB) -> Vector3:
 	return Vector3((x0 + x1) * 0.5, 0.0, (z0 + z1) * 0.5)
 
 
-func test_every_room_is_reachable_only_through_a_priced_door() -> void:
+func test_every_room_opens_only_through_a_priced_door_or_its_emergency_gap() -> void:
 	var ring_aabbs: Array[AABB] = []
 	for segment in _ring_segments():
 		ring_aabbs.append(MARKERS.world_aabb(segment))
@@ -170,8 +172,19 @@ func test_every_room_is_reachable_only_through_a_priced_door() -> void:
 			. override_failure_message(str(room.name) + " has no door to the ring")
 			. is_greater(0)
 		)
-		# Sample the room's perimeter: every open sample belongs to a door gap, so the room
-		# is reached only through a door.
+		# The room's emergency-gap waypoints: the tagged second opening's approach.
+		var escape_points: Array[Vector2] = []
+		var route := room.get_node_or_null("EmergencyRoute")
+		(
+			assert_object(route)
+			. override_failure_message(str(room.name) + " has no emergency route")
+			. is_not_null()
+		)
+		for waypoint in route.get_children():
+			var wp: Vector3 = (waypoint as Node3D).global_position
+			escape_points.append(Vector2(wp.x, wp.z))
+		# Sample the room's perimeter: every open sample belongs to a door gap or to the
+		# room's tagged emergency gap, so the room is reached only through one of the two.
 		var open_samples := 0
 		var edges := [
 			[
@@ -219,11 +232,13 @@ func test_every_room_is_reachable_only_through_a_priced_door() -> void:
 					var door_pos := (door as Node3D).global_position
 					var door_point := Vector2(door_pos.x, door_pos.z)
 					nearest = minf(nearest, door_point.distance_to(point))
+				for escape_point in escape_points:
+					nearest = minf(nearest, escape_point.distance_to(point))
 				(
 					assert_float(nearest)
 					. override_failure_message(
 						(
-							"%s has an open sample at %s with no door near it"
+							"%s has an open sample at %s with no door or emergency gap near it"
 							% [str(room.name), str(point)]
 						)
 					)
