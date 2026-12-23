@@ -27,7 +27,7 @@ the #10 lane's ledger (scratch side, read-only reference).
 - Re-run the sweep probe after the geometry nudges: `gds godot -- --headless --path game -s res://tools/probes/map_sweep.gd`.
 - `game/addons/gdUnit4` is untracked/git-excluded: never commit or delete it.
 - Commit titles `area: Verb the rest` (≤ 72 chars, verbs per AGENTS.md); every commit ends with the single trailer
-    `Co-Authored-By: qwen4-35b-a3b <noreply@anthropic.com>` and nothing after it. Code commits carry a `Docs: none`
+    `Co-Authored-By: qwen4-35b-a3b <noreply@qwen.ai>` and nothing after it. Code commits carry a `Docs: none`
     line or ship the doc change. `uvx pre-commit run --files ...` on every changed file before committing.
 - Never push, never open or edit a PR, never merge. Commit locally only.
 - Report to `C:/Users/Noah/Desktop/pi-workspace/zombie-game/scratch/zombie-game/session7/mapfix-report.md`.

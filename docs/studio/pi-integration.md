@@ -1,13 +1,13 @@
 # Running GDStudio on the pi harness
 
-The kit's studio integrations (agent roster, hook guards, MCP servers, the disk status-line mod) were built for Claude
-Code. This game is driven by the [pi](https://pi.dev) harness, so this repository carries pi-compatible equivalents
-under `.pi/`. Every Claude Code file (`.claude/`, `.agents/`) is left untouched, so the kit's own workflow keeps
-working on either harness.
+The kit's studio integrations (agent roster, hook guards, MCP servers, the disk status-line mod) were built for the
+kit's origin harness. This game is driven by the [pi](https://pi.dev) harness, so this repository carries
+pi-compatible equivalents under `.pi/`. Every origin-harness file (`.claude/`, `.agents/`) is left untouched, so the
+kit's own workflow keeps working on either harness.
 
 ## The mapping
 
-| Claude Code integration | Where it lives | Pi counterpart |
+| Origin-harness integration | Where it lives | Pi counterpart |
 | --- | --- | --- |
 | `.claude/agents/*.md` (roster) | kit `gds sync` | `.pi/agents/*.md`, discovered by pi-subagents at project scope |
 | `.claude/hooks/` + dispatcher guards | kit `.claude/hooks/guards/` | `.pi/extensions/gds-guards/index.ts`, on pi's `tool_call` event |
@@ -23,17 +23,17 @@ working on either harness.
 proof, learning, pull request rules) and changes only the harness mechanics:
 
 - frontmatter is pi-subagents format (`thinking` instead of `model`/`effort`; agents inherit the parent's model);
-- Claude Code tools become pi tools: `WebSearch`/`WebFetch` are the Exa and DuckDuckGo MCP tools, file tools are
+- The origin harness's tools become pi tools: `WebSearch`/`WebFetch` are the Exa and DuckDuckGo MCP tools, file tools are
   `read`, `grep`, `find`, `ls`;
 - hook-enforcement wording names the pi guard extension;
-- a port note at the top of each page names its Claude Code source.
+- a port note at the top of each page names its kit source.
 
 When the kit changes a roster page, the port is refreshed from it the same way (the body is the kit's text; only the
 frontmatter and the harness sentences differ).
 
 ## The guards
 
-`.pi/extensions/gds-guards/` ports the critical guards from the kit's Claude Code dispatcher to pi's `tool_call`
+`.pi/extensions/gds-guards/` ports the critical guards from the kit's origin-harness dispatcher to pi's `tool_call`
 event, refusing with the kit's own reasons:
 
 - **comments** — nothing posted as a comment or review under the maintainer's account (`gh issue comment`,
@@ -53,7 +53,7 @@ authority, and CI checks the results.
 
 ## MCP servers
 
-The kit registers the Godot and Blender MCP servers per checkout for Claude Code. On pi they live in the user-level
+The kit registers the Godot and Blender MCP servers per checkout for its origin harness. On pi they live in the user-level
 `~/.pi/agent/mcp.json`:
 
 - `godot` — `uvx godot-editor-mcp==2026.10.20.1` (the version pinned in the kit's `tools.toml`);
