@@ -112,14 +112,17 @@ def main():
         nodes = [o for o in bpy.data.objects if o not in before]
         root = next(o for o in nodes if o.type == "MESH")
         mins, maxs = world_bounds(nodes)
-        # Stand the model at the cursor: shift its root (the sockets are its children and ride along).
-        root.location.x += cursor - mins.x
+        # Stand the model at the cursor: shift its root (the sockets are its children and ride along). The
+        # shift is one delta applied to both bounds -- recomputing it from the moved `mins` would zero it.
+        delta = cursor - mins.x
+        root.location.x += delta
         bpy.context.view_layer.update()  # the sockets' world matrices follow the shift before the markers read them
-        mins.x += cursor - mins.x
-        maxs.x += cursor - mins.x
+        mins.x += delta
+        maxs.x += delta
         for socket in nodes:
             if socket.type == "EMPTY":
-                mat = muzzle_mat if socket.name == "Muzzle" else eject_mat
+                # The importer suffixes repeated names (Muzzle.001), so match on the socket's base name.
+                mat = muzzle_mat if socket.name.startswith("Muzzle") else eject_mat
                 _sphere(f"{glb.stem}_{socket.name}_mark", socket.matrix_world.translation, mat)
         ruler_z = mins.z - 0.03
         _box(f"{glb.stem}_ruler", ((mins.x + maxs.x) / 2, 0.0, ruler_z), (RULER_M, 0.004, 0.004), ruler_mat)
