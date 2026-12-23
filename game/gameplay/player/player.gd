@@ -51,7 +51,7 @@ const REGEN_RATE := 50.0
 ## The speed the downed body crawls at, in metres per second.
 const CRAWL_SPEED := 1.0
 ## Seconds the solo self-revive hold takes: once per run, then a down is death.
-const SELF_REVIVE_HOLD := 10.0
+const SELF_REVIVE_HOLD := 3.0
 
 ## Whether the player aims down sights now: the input layer holds and releases it. Setting it
 ## propagates to the movement state (the slowed walk) and tweens the camera lens fov between the

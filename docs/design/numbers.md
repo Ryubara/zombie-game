@@ -116,6 +116,7 @@ upgrade are separate issues, not yet priced here.
 | Move speed | 100% with pistol/SMG, 95% with the AR, less with the LMG; slower while aiming | [CoD Wiki: Movement](https://callofduty.fandom.com/wiki/Movement) |
 | Sprint | ~1.6× walk, 4–6 s sustained with a short recharge | [callofdutyzombies.com measurement](https://www.callofdutyzombies.com/topic/150352-property-of-stamin-up/) |
 | Downed | Self-revive once per solo run; co-op revive pays 5% of points to the reviver | [CoD Wiki: Points](https://callofduty.fandom.com/wiki/Points_(Zombies)) |
+| Self-revive hold | 3 s held input (pre-revive), Full health, Uncancellable | maintainer decision (2026-12-23): pre-revive hold reads 3 s; Full + Uncancellable kept |
 
 Magazine norms per class (shotgun 2–8, pistol 6–15, SMG 20–32, AR 20–30, LMG 50+) and the body-100/headshot-400
 damage baseline are community-consensus figures from the same research; the per-weapon table lands with the weapon
