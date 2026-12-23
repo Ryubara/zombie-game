@@ -432,24 +432,23 @@ static func _door_skips(grid: Dictionary, findings: Array[Dictionary]) -> void:
 		var gap := _cells_in_rect(door_point, DOOR_GAP_HALF_WIDTH_M, DOOR_GAP_HALF_DEPTH_M)
 		var escape := _escape_cells(room)
 		var seeds := _seeds_near_point(grid, door_point, SEED_TO_DOOR_M, true)
-		if seeds.is_empty():
-			findings.append(
-				_finding(
-					KIND_SCENE_FIX,
-					"door-skip",
-					(
-						"%s has no ring floor within %s m to seed its walk"
-						% [door.name, SEED_TO_DOOR_M]
-					)
-				)
-			)
-			continue
 		# The skip walk: door gap and tagged escape opening blocked.
 		var blocked := PackedByteArray()
 		blocked.resize(walkable.size())
 		for i in walkable.size():
 			blocked[i] = 1 if (gap[i] == 1 or escape[i] == 1) else 0
-		var result := _flood(grid, seeds, blocked)
+		# Surviving-seed guard (the _camp_roosts' shape): seeds in the blocked openings do not count.
+		var surviving := seeds.filter(func(cell: int) -> bool: return blocked[cell] == 0)
+		if surviving.is_empty():
+			findings.append(
+				_finding(
+					KIND_SCENE_FIX,
+					"door-skip",
+					"%s: no ring-floor seed for its skip walk" % door.name
+				)
+			)
+			continue
+		var result := _flood(grid, surviving, blocked)
 		var visited: PackedByteArray = result["visited"]
 		var came_from: PackedInt32Array = result["came_from"]
 		var skip_cell := -1
@@ -472,7 +471,7 @@ static func _door_skips(grid: Dictionary, findings: Array[Dictionary]) -> void:
 		open_blocked.resize(walkable.size())
 		for i in walkable.size():
 			open_blocked[i] = 1 if gap[i] == 1 else 0
-		var open_result := _flood(grid, seeds, open_blocked)
+		var open_result := _flood(grid, surviving, open_blocked)
 		var open_visited: PackedByteArray = open_result["visited"]
 		for i in open_visited.size():
 			if open_visited[i] == 1 and room_of[i] == room_index:
@@ -837,25 +836,33 @@ static func _nearest_walkable_cell(
 ## the SE end stands 0.25 m off its baffle; the props task owns them). The world-AABB
 ## measurement is conservative for rotated blocks: a rotated segment's box is wider than
 ## the segment, so a tight reading near a chamfer or an arc may overstate the touch.
+## Vacuous-pass controls: a renamed or emptied route is a finding; the sweep walks >= 1 route.
 static func _route_bodies(grid: Dictionary, findings: Array[Dictionary]) -> void:
 	var room_floors: Array = grid["room_floors"]
 	var ring_floors: Array = grid["ring_floors"]
 	var solids: Array = grid["solids"]
 	var route_names := ["HiddenRoute", "EmergencyRoute"]
 	var tight_routes := 0
+	var walked_routes := 0
 	for i in grid["rooms"].size():
 		var room: Node = grid["rooms"][i]
 		var room_floor: AABB = room_floors[i]
 		for route_name in route_names:
+			var label := str(room.name) + "/" + str(route_name)
 			var route: Node = room.get_node_or_null(route_name)
 			if route == null:
+				findings.append(_finding(KIND_SCENE_FIX, "routes", label + " carries no route"))
 				continue
 			var points: Array[Vector2] = []
 			for waypoint in route.get_children():
 				var wp: Vector3 = waypoint.global_position
 				points.append(Vector2(wp.x, wp.z))
 			if points.size() < 2:
+				findings.append(
+					_finding(KIND_SCENE_FIX, "routes", label + " has fewer than 2 waypoints")
+				)
 				continue
+			walked_routes += 1
 			var samples := _sample_polyline(points)
 			var off_floor := 0
 			var first_off := Vector2.ZERO
@@ -885,7 +892,6 @@ static func _route_bodies(grid: Dictionary, findings: Array[Dictionary]) -> void
 					if clearance < worst:
 						worst = clearance
 						worst_point = sample
-			var label := str(room.name) + "/" + str(route_name)
 			if off_floor > 0:
 				findings.append(
 					_finding(
@@ -915,8 +921,10 @@ static func _route_bodies(grid: Dictionary, findings: Array[Dictionary]) -> void
 						)
 					)
 				)
+	if walked_routes == 0:
+		findings.append(_finding(KIND_SCENE_FIX, "routes", "the sweep walked no routes at all"))
 	if tight_routes == 0:
-		print("map_sweep: routes: every route sample is clear for the 0.8 m capsule")
+		print("map_sweep: routes: %d walked, every sample clear for the capsule" % walked_routes)
 
 
 ## A point inside the box's footprint, ends included (the choke test's containment).
