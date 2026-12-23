@@ -98,20 +98,22 @@ script = ExtResource("landmark")
 ; arrives through the priced door and reaches the camp area by a corridor the camp point
 ; cannot see into. The route hugs the arena ring's outside: the north strip behind the
 ; ring's north stubs, the west strip behind its west stub, ending at the ring's
-; south-west corner, 4.95 m from the camp point.
+; south-west corner, 4.95 m from the camp point. Both legs run at the centre of their
+; 2 m corridor — 1.0 m clear each side (issue #20's nudge off the wall faces; the
+; supervisor ruled the corridor centre over the ledger's ~-22.75 figure).
 [node name="HiddenRoute" type="Node3D" parent="Rooms/RoomNorthWest"]
 
 [node name="Waypoint1" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -23.5)
 
 [node name="Waypoint2" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -23)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -22)
 
 [node name="Waypoint3" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -23)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -22)
 
 [node name="Waypoint4" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -4.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -4.5)
 
 [node name="Waypoint5" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0, -4.5)
