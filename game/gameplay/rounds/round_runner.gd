@@ -27,7 +27,8 @@ const ROUND_BEAT_SECONDS := 2.0
 
 ## The spawn director this runner drives; injected before `begin`.
 var director: SpawnDirector
-## The points ledger this runner spends and awards through; injected before `begin`.
+## The points ledger this runner spends and awards through; injected before `begin`, or the
+## runner builds its own (the main-scene wiring injects none).
 var ledger: PointsLedger
 ## The player rig this runner reads and buys for; injected before `begin`.
 var player: Player
@@ -44,8 +45,11 @@ var points_this_round := 0
 var points_by_round := {}
 
 
-## Wires the director, the ledger and the player, then starts round 1. Call once.
+## Wires the director, the ledger and the player, then starts round 1. Call once. A ledger
+## that was not injected is built here, so the main-scene wiring only injects the rest.
 func begin() -> void:
+	if ledger == null:
+		ledger = PointsLedger.new()
 	director.round_complete.connect(_on_round_complete)
 	director.zombie_spawned.connect(_on_zombie_spawned)
 	player.health.died.connect(_on_player_died)

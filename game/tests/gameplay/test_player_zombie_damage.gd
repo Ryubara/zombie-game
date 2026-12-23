@@ -13,6 +13,8 @@ const SWING_CAP := 10
 ## Adds a zombie inside the melee reach of the player, facing it, and returns the pair. The
 ## zombie's origin is its feet and the player's origin its hips, so the stand-off is measured
 ## origin-to-origin: 1.2 m out, the 0.9 m hip height keeps the pair inside the 1.6 m reach.
+## The stand is spawn-relative (the main scene's ring-south spawn, coordinator ruling
+## 2026-12-23): the zombie lands 1.2 m behind the rig wherever it spawns, on the ring's floor.
 func _zombie_at_the_player(scene: Node) -> Array:
 	var player := scene.get_node("Player") as Player
 	var zombie := load("res://gameplay/zombie/zombie.tscn").instantiate() as Zombie
@@ -20,7 +22,7 @@ func _zombie_at_the_player(scene: Node) -> Array:
 	rng.seed = 3
 	zombie.setup(1, rng)
 	zombie.target = player
-	zombie.global_position = Vector3(0.0, 0.0, 1.2)
+	zombie.global_position = player.global_position + Vector3(0.0, -0.9, 1.2)
 	scene.add_child(zombie)
 	return [player, zombie]
 
