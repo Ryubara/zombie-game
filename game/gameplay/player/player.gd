@@ -174,18 +174,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		turn_look(Vector2(motion.relative.x, motion.relative.y) * LOOK_SENSITIVITY_DEG_PER_PIX)
 
 
-## The look source (issue #12): the degrees convention is x right, y down -- the touch
-## layer's own `look_turned` convention, so it can drive this path unchanged. Yaw turns the
-## body (the GLUED camera rides it); pitch turns the PlayerCamera node itself -- the GLUED
-## follow copies position only, so the camera keeps its own rotation -- clamped at the pitch
-## limit. The lens fov is never touched here: player.gd's aim tween owns it.
+## The look source (issue #12, carried through #28): the degrees convention is x right, y
+## down -- the touch layer's own `look_turned` convention, so it can drive this path
+## unchanged. Yaw turns the body and the PlayerCamera node to the same world yaw; pitch
+## turns the node, clamped at the pitch limit. Both turns land on the node on purpose:
+## the GLUED follow copies the target's position only and the node is top-level, so the
+## body's rotation never reaches the camera node or the view it draws (issue #28). The
+## lens fov is never touched here: player.gd's aim tween owns it.
 func turn_look(degrees: Vector2) -> void:
 	rotate_y(-deg_to_rad(degrees.x))
 	if player_camera == null:
 		return
 	var pitch := player_camera.rotation.x - deg_to_rad(degrees.y)
-	player_camera.rotation.x = clampf(
-		pitch, -deg_to_rad(PITCH_LIMIT_DEG), deg_to_rad(PITCH_LIMIT_DEG)
+	# One world rotation for the view, YXZ: the body's yaw about the world up, then the
+	# clamped pitch -- no roll, because the yaw never rides the pitched basis.
+	player_camera.global_rotation = Vector3(
+		clampf(pitch, -deg_to_rad(PITCH_LIMIT_DEG), deg_to_rad(PITCH_LIMIT_DEG)), rotation.y, 0.0
 	)
 
 
