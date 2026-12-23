@@ -152,8 +152,11 @@ func start_round(starting_round: int) -> void:
 ## holds and the field stays under the cap. _process delegates here; tests drive it with
 ## the node's processing stopped, so the pool accounting is frame-independent.
 ##
-## While the field sits at the cap the timer holds its debt, so a slot a kill frees pulls
-## the next zombie of the pool at once — "a kill pulls the next" is the page's rule.
+## Two debts behave differently on purpose. A refusal break clamps the debt to zero: the
+## next tick retries at one tick's distance, and a stare that refuses for a minute never
+## spends its streak in the first legal frame. The cap's debt is held: while the field
+## sits at the cap the timer keeps counting down, so a slot a kill frees pulls the next
+## zombie of the pool at once — "a kill pulls the next" is the page's rule.
 func tick(delta: float) -> void:
 	if not _running:
 		return
@@ -161,6 +164,7 @@ func tick(delta: float) -> void:
 	var cap := alive_cap_for_players(player_count)
 	while _pool > 0 and _alive < cap and _delay_left <= 0.0:
 		if not _try_spawn():
+			_delay_left = maxf(_delay_left, 0.0)
 			break
 		_delay_left += spawn_delay_for_round(_round_number)
 	_complete_if_done()

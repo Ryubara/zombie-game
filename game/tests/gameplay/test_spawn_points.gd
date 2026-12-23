@@ -275,3 +275,30 @@ func test_the_players_room_volumes_are_preferred_over_another_open_rooms() -> vo
 		assert_str(str(event["volume"])).is_equal("VolumeA")
 		var position: Vector3 = event["position"]
 		assert_bool(position.distance_to(Vector3(0.0, 0.0, -8.0)) < 3.0).is_true()
+
+
+func test_a_refusal_streak_does_not_burst_the_cadence() -> void:
+	var root := _root()
+	var camera := _camera(root, EYE)
+	var player := _player(root, EYE)
+	var door := _door(root, "Door")
+	# The single candidate stands in the cone with clear sight: every sample is refused
+	# while the camera stares at it.
+	_volume(root, "VolumeA", Vector3(0.0, 2.0, -5.0), NodePath("../Door"))
+	var director := _director(root, player)
+	director.open_door(door)
+	# Round 10: 33 in the pool against the 24 cap — a debt left unclamped would dump the
+	# cap's worth of spawns into the first legal tick.
+	director.start_round(10)
+	for _second in 60:
+		director.tick(1.0)
+	assert_int(director.spawn_events.size()).is_equal(0)
+	assert_int(director.spawn_refusals.size()).is_greater(0)
+	# The player looks away: the candidate leaves the cone, and the round resumes.
+	camera.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+	director.tick(1.0)
+	# Exactly one spawn resumes — not the streak's worth of debt spent in one frame.
+	assert_int(director.spawn_events.size()).is_equal(1)
+	# The cadence re-arms: the next spawn waits out the round's delay.
+	director.tick(SpawnDirector.spawn_delay_for_round(10))
+	assert_int(director.spawn_events.size()).is_equal(2)
