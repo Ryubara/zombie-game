@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://world/blocks/proto_block.tscn" id="blk"]
 [ext_resource type="Material" path="res://assets/materials/prototype/prototype_floor.tres" id="floor"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://world/first_map/landmark.gd" id="landmark"]
 [ext_resource type="Script" path="res://world/first_map/camp_point.gd" id="camp"]
 [ext_resource type="Script" path="res://world/first_map/escape_gate.gd" id="gate"]
+[ext_resource type="Script" path="res://world/first_map/first_map.gd" id="nav"]
 
 [sub_resource type="BoxShape3D" id="spawn_box"]
 size = Vector3(6, 4, 6)
@@ -16,6 +17,7 @@ size = Vector3(6, 4, 6)
 size = Vector3(1.5, 4, 1.5)
 
 [node name="FirstMap" type="Node3D"]
+script = ExtResource("nav")
 
 [node name="Ring" type="Node3D" parent="."]
 
@@ -442,6 +444,60 @@ gates_to = NodePath("../../Rooms/RoomSouthEast/Door")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeSouthEastB"]
 shape = SubResource("spawn_box")
+
+; The grounded spawn approaches (issue #29): one floor apron under every spawn volume, its
+; top at floor level (y 0) like every other floor block, reaching 0.5 m past the volume's
+; footprint and overlapping the ring's outer strip so the baked navmesh joins the apron to
+; the walkable ring. A spawned zombie lands on its apron instead of falling into the void
+; (kit crowds.md: a crowd off physics must be given its floor). The apron top sits 0.5 m
+; below the volume box — the pinned minimum clearance of the spawn-volume rule
+; (test_first_map_spawns.gd), which the volumes' positions never move for.
+[node name="SpawnApproaches" type="Node3D" parent="."]
+
+[node name="FloorSpawnApproachNorthWestA" parent="SpawnApproaches" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, -0.5, -32)
+size = Vector3(7, 1, 11)
+material = ExtResource("floor")
+
+[node name="FloorSpawnApproachNorthWestB" parent="SpawnApproaches" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -0.5, -32)
+size = Vector3(7, 1, 11)
+material = ExtResource("floor")
+
+[node name="FloorSpawnApproachNorthEastA" parent="SpawnApproaches" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -0.5, -32)
+size = Vector3(7, 1, 11)
+material = ExtResource("floor")
+
+[node name="FloorSpawnApproachNorthEastB" parent="SpawnApproaches" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, -0.5, -32)
+size = Vector3(7, 1, 11)
+material = ExtResource("floor")
+
+[node name="FloorSpawnApproachSouthWestA" parent="SpawnApproaches" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, -0.5, 32)
+size = Vector3(7, 1, 11)
+material = ExtResource("floor")
+
+[node name="FloorSpawnApproachSouthWestB" parent="SpawnApproaches" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -0.5, 32)
+size = Vector3(7, 1, 11)
+material = ExtResource("floor")
+
+[node name="FloorSpawnApproachSouthEastA" parent="SpawnApproaches" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -0.5, 32)
+size = Vector3(7, 1, 11)
+material = ExtResource("floor")
+
+[node name="FloorSpawnApproachSouthEastB" parent="SpawnApproaches" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, -0.5, 32)
+size = Vector3(7, 1, 11)
+material = ExtResource("floor")
+
+; The baked navmesh lives in the region (world/first_map/first_map.gd bakes it from
+; the map's static colliders when the scene enters the tree): the zombie's chase walks it
+; instead of falling back to a straight line through walls.
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
 
 [node name="CircleArena" type="Node3D" parent="Rooms/RoomNorthWest"]
 [node name="WallNorthA" parent="Rooms/RoomNorthWest/CircleArena" instance=ExtResource("blk")]
