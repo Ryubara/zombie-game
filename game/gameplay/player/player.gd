@@ -52,6 +52,11 @@ const REGEN_RATE := 50.0
 const CRAWL_SPEED := 1.0
 ## Seconds the solo self-revive hold takes: once per run, then a down is death.
 const SELF_REVIVE_HOLD := 3.0
+## The largest physics delta one step accepts: the non-negative floor is the wiring contract
+## (a negative delta would grow the sprint budget, issue #12), the cap drops a hitch spike.
+const MAX_DELTA := 0.1
+## The deadzone on the move stick before the body walks (the touch stick carries its own).
+const MOVE_DEADZONE := 0.2
 
 ## Whether the player aims down sights now: the input layer holds and releases it. Setting it
 ## propagates to the movement state (the slowed walk) and tweens the camera lens fov between the
@@ -97,3 +102,51 @@ func _tween_fov() -> void:
 	var target := ADS_FOV if is_aiming else BASE_FOV
 	fov_tween = create_tween()
 	fov_tween.tween_property(lens, "fov", target, ADS_FOV_TWEEN_SEC)
+
+
+func _physics_process(delta: float) -> void:
+	_step(delta)
+
+
+## One full step: the input read sets the states, the movement step moves the body, then the
+## combat, interact and health ticks run on the same clamped, non-negative delta (issue #12:
+## a negative delta would grow the sprint budget). The clamp lives here, at the step boundary,
+## so a hand-driven step is clamped like the engine's; the split also lets a test drive it.
+func _step(delta: float) -> void:
+	var step := clampf(delta, 0.0, MAX_DELTA)
+	_read_input()
+	movement.move_direction(_move_direction(), step)
+	combat.tick(step)
+	interact.tick(step)
+	health.tick(step)
+
+
+## The input layer's per-frame read: each state setter gets the action's state, assigned and
+## never read back -- the sprint hold in particular does not round-trip through its getter
+## while the budget is exhausted (issue #12 carry (a)).
+func _read_input() -> void:
+	movement.is_sprinting = Input.is_action_pressed(&"sprint")
+	is_aiming = Input.is_action_pressed(&"aim")
+	if Input.is_action_just_pressed(&"fire"):
+		combat.fire()
+	if Input.is_action_just_pressed(&"reload"):
+		# A press while a reload runs cancels it inside the pinned window (the window itself
+		# is the state's to judge).
+		if combat.is_reloading:
+			combat.cancel_reload()
+		else:
+			combat.reload()
+	if Input.is_action_just_pressed(&"interact"):
+		if health.is_downed:
+			health.begin_self_revive()
+		else:
+			interact.begin_interact(&"common", INTERACT_HOLD_COMMON, 0)
+
+
+## The move input in the body's yaw space: the stick vector (x right, y forward) rides the
+## player's basis, the body's forward being its -Z.
+func _move_direction() -> Vector3:
+	var stick := Input.get_vector(
+		&"move_left", &"move_right", &"move_back", &"move_forward", MOVE_DEADZONE
+	)
+	return global_basis * Vector3(stick.x, 0.0, -stick.y)

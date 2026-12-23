@@ -15,6 +15,11 @@ var movement: PlayerMovement
 var combat: PlayerCombat
 
 
+func after_test() -> void:
+	# The fov-tween test holds the aim action; a failed assert must not leak it into the suite.
+	Input.action_release(&"aim")
+
+
 ## Waits for the player's fov tween in flight to finish. The tween advances by wall time, so a
 ## fixed frame count lands mid-tween at frame rates other than 60; waiting on the tween itself
 ## settles it at any rate (kit `engines/godot/test-speed.md`).
@@ -89,13 +94,19 @@ func test_the_camera_fov_tweens_to_ads_fov_and_back() -> void:
 	# The rig's lens rests at the pinned base fov.
 	assert_float(lens.fov).is_equal_approx(Player.BASE_FOV, EPS)
 	# Holding the aim flags the player and tweens the lens to the pinned ADS fov over 0.15 s.
-	player.is_aiming = true
+	# The wiring reads the aim action every physics step and owns the flag, so the test holds
+	# the action rather than the setter (issue #12).
+	Input.action_press(&"aim")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	assert_bool(player.is_aiming).is_true()
 	assert_bool(player.movement.is_aiming).is_true()
 	await _await_fov_tween(player)
 	assert_float(lens.fov).is_equal_approx(Player.ADS_FOV, 0.01)
 	# Releasing the aim tweens back to the base fov.
-	player.is_aiming = false
+	Input.action_release(&"aim")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	assert_bool(player.is_aiming).is_false()
 	assert_bool(player.movement.is_aiming).is_false()
 	await _await_fov_tween(player)
