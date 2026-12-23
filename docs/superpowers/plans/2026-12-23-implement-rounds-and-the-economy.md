@@ -46,7 +46,7 @@ lands, the simulator and gate implementation ride a follow-up).
   or `still in use` line.
 - TDD: for every task write the failing test first, watch it fail, implement, watch it pass. One commit per task;
   title `area: Verb the rest`, ≤ 72 chars, no trailing period; trailer `Co-Authored-By: qwen4-35b-a3b
-  <noreply@anthropic.com>` and no other trailer, nothing after it. Pre-commit on changed files
+  <noreply@qwen.ai>` and no other trailer, nothing after it. Pre-commit on changed files
   (`uvx pre-commit run --files ...`). `game/addons/gdUnit4` is never committed or deleted.
 - Original-work rule: no Call of Duty names, assets or copy.
 - Pinned values (from the spec; use verbatim): points table — non-lethal hit 10, limb kill 50, torso kill 60,

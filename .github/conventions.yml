@@ -56,11 +56,12 @@ commits:
     verbs: [Add, Fix, Update, Remove, Rebuild, Rework, Improve, Document]
   # Checked on every commit of a pull request (`check-commits`): the one trailer is an AI co-author with the vendor's
   # noreply address, and no other e-mail address appears, so nobody's address is published by a commit.
+  # This studio runs Qwen models only; its noreply domain is the only entry (maintainer ruling, session 9).
   trailers:
     ai_co_author:
       key: "Co-Authored-By"
       value: "<model name> <noreply address>"
-      noreply: ["noreply@anthropic.com", "noreply@google.com", "noreply@openai.com"]
+      noreply: ["noreply@qwen.ai"]
     only_ai_co_author: true
     other_emails: false
 

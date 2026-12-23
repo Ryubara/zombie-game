@@ -30,7 +30,7 @@ by zombie targeting; post-revive the player is immediately vulnerable. Not re-li
   exit` or `still in use` line.
 - TDD per task where a test can be written first; one commit per task; title `area: Verb the
   rest`, <= 72 chars, no trailing period; the single trailer
-  `Co-Authored-By: qwen4-35b-a3b <noreply@anthropic.com>` and nothing after it.
+  `Co-Authored-By: qwen4-35b-a3b <noreply@qwen.ai>` and nothing after it.
 - `game/addons/gdUnit4` is untracked and git-excluded: never commit or delete it.
 - Never push, never open or edit a PR, never merge.
 

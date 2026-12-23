@@ -24,7 +24,7 @@ existing PhantomCameraHost follows a player-attached PhantomCamera3D; `ViewCamer
     --ignoreHeadlessMode`; the run must end with no `leaked at exit` or `still in use` line.
 - TDD: for every task write the failing test first, watch it fail, implement, watch it pass. One commit per task; title
     `area: Verb the rest`, ≤ 72 chars, no trailing period; trailer `Co-Authored-By: qwen4-35b-a3b
-    <noreply@anthropic.com>` and no other email.
+    <noreply@qwen.ai>` and no other email.
 - Original-work rule: no Call of Duty names, assets or copy. Class names: `pistol`, `smg`, `ar`, `shotgun`, `lmg`.
 - Pinned values (from the spec; use verbatim): walk 4.0 m/s; sprint 6.4 m/s; sprint budget 5.0 s, recharge 1.0× after
     release; weapon move factors pistol/smg 1.0, ar 0.95, lmg 0.8; ADS move factor 0.6; base camera fov 60, ADS fov 48;
