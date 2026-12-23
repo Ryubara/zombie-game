@@ -16,9 +16,6 @@ const MARKERS := preload("res://world/first_map/map_markers.gd")
 ## at least one landmark is visible. A later design task may add camp points or openings
 ## if the maintainer wants the stricter reading.
 const MIN_LANDMARKS := 6
-## The eye height the visibility rays are cast at: the blockout has no player body yet, so
-## a standing player's eye stands in for both the ray's origin and its target height.
-const EYE_M := 1.5
 ## A hidden route starts at the room's door mouth: the horde arrives through the priced
 ## door, so the route's first waypoint stands within this reach of the DoorMarker.
 const MOUTH_TO_DOOR_M := 2.5
@@ -115,8 +112,8 @@ func test_every_camp_point_sees_at_least_one_landmark() -> void:
 		var visible := 0
 		for landmark_found in landmarks:
 			var landmark := landmark_found as Node3D
-			var from := camp.global_position + Vector3(0.0, EYE_M, 0.0)
-			var to := landmark.global_position + Vector3(0.0, EYE_M, 0.0)
+			var from := camp.global_position + Vector3(0.0, MARKERS.PLAYER_EYE_M, 0.0)
+			var to := landmark.global_position + Vector3(0.0, MARKERS.PLAYER_EYE_M, 0.0)
 			if _line_is_clear(from, to):
 				visible += 1
 		(
@@ -240,8 +237,8 @@ func test_every_camp_room_hides_one_spawn_route_from_its_camp_point() -> void:
 		for sample in samples:
 			if mouth.distance_to(sample) <= MOUTH_SEEN_REACH_M:
 				continue
-			var from := Vector3(camp_point.x, EYE_M, camp_point.y)
-			var to := Vector3(sample.x, EYE_M, sample.y)
+			var from := Vector3(camp_point.x, MARKERS.PLAYER_EYE_M, camp_point.y)
+			var to := Vector3(sample.x, MARKERS.PLAYER_EYE_M, sample.y)
 			(
 				assert_bool(not _line_is_clear(from, to))
 				. override_failure_message(

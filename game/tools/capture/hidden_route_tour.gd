@@ -11,9 +11,6 @@
 ## the game refers to it.
 extends Node
 
-## The camera's eye height in metres: the blockout has no player body yet, so the sweep is
-## filmed where a standing player's eye would be (the kiting tours' height).
-const EYE_M := 1.7
 ## Frames each camp-point landmark view is held, so the sheet shows every view clearly.
 const HOLD_FRAMES := 8
 ## Metres between the camera's steps along a hidden route's polyline.
@@ -67,9 +64,9 @@ func _build_shots() -> void:
 	var map := $Map as Node3D
 	# Pass 1: every camp point looks at each landmark it can see, in tree order.
 	for camp in MARKERS.camp_points(map):
-		var eye: Vector3 = camp.global_position + Vector3(0.0, EYE_M, 0.0)
+		var eye: Vector3 = camp.global_position + Vector3(0.0, MARKERS.PLAYER_EYE_M, 0.0)
 		for landmark in MARKERS.landmarks(map):
-			var target: Vector3 = landmark.global_position + Vector3(0.0, EYE_M, 0.0)
+			var target: Vector3 = landmark.global_position + Vector3(0.0, MARKERS.PLAYER_EYE_M, 0.0)
 			if not _line_is_clear(map, eye, target):
 				continue
 			for _hold in HOLD_FRAMES:
@@ -82,7 +79,7 @@ func _build_shots() -> void:
 		var points: Array[Vector3] = []
 		for waypoint in route.get_children():
 			var p: Vector3 = waypoint.global_position
-			points.append(Vector3(p.x, EYE_M, p.z))
+			points.append(Vector3(p.x, MARKERS.PLAYER_EYE_M, p.z))
 		var samples: Array[Vector3] = []
 		for i in range(points.size() - 1):
 			var steps := int(ceil(points[i].distance_to(points[i + 1]) / ROUTE_STEP_M))

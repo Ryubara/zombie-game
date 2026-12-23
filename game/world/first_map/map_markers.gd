@@ -8,6 +8,11 @@ extends Node3D
 ## `CampPoint` (plain `Node3D`s). A scene node can only carry the primary class of a script
 ## file, so each kind needs its own file; this one holds the helpers that read them.
 
+## The standing player's eye height in metres: the map's visibility tests cast their rays
+## at it and the capture tours film at it, so the sweep covers what the tests assert. The
+## player capsule stands 1.8 m (main.tscn), so the eye sits near the top of the head.
+const PLAYER_EYE_M := 1.7
+
 
 ## The world-space axis-aligned box of a marker or block: its mesh, or its collision shapes
 ## when it has no mesh (a spawn volume is a shape only). Only box-shaped collisions are

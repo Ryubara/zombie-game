@@ -11,9 +11,7 @@
 ## the export leaves out, and nothing in the game refers to it.
 extends Node
 
-## The camera's eye height in metres: the blockout has no player body yet, so the walk is
-## filmed where a standing player's eye would be.
-const EYE_M := 1.7
+const MARKERS := preload("res://world/first_map/map_markers.gd")
 
 ## Which walk to film; the phase-pinned subclass scripts set it at instantiation.
 var phase := "circle"
@@ -39,10 +37,10 @@ func _show_step(step: int) -> void:
 		return
 	var camera: Camera3D = $Camera
 	var point := _path[step]
-	camera.position = Vector3(point.x, EYE_M, point.z)
+	camera.position = Vector3(point.x, MARKERS.PLAYER_EYE_M, point.z)
 	# Look where the walk goes next; the last step looks along its own direction.
 	var ahead := _path[mini(step + 1, _path.size() - 1)]
-	var look := Vector3(ahead.x, EYE_M, ahead.z)
+	var look := Vector3(ahead.x, MARKERS.PLAYER_EYE_M, ahead.z)
 	if look.distance_to(camera.position) < 0.01:
 		look = camera.position + Vector3(0.0, 0.0, 1.0)
 	camera.look_at(look)
