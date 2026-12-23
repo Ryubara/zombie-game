@@ -2,8 +2,9 @@
 
 A round-based zombie survival shooter made with Godot by GDStudio.
 
-Godot 4.7 (GDScript), made with the GDStudio kit (`../gdstudio`), whose rules apply here too. It started from the
-kit's `3d-blank` template (`gds new game`).
+Godot 4.7 (GDScript), made with the GDStudio kit (the workspace's `repos/gdstudio` — the workspace root is the
+folder holding `.gdstudio-workspace`; the kit and this repository are its siblings under `repos/`), whose rules
+apply here too. It started from the kit's `3d-blank` template (`gds new game`).
 
 ## Layout
 
@@ -11,17 +12,20 @@ kit's `3d-blank` template (`gds new game`).
 `world/` maps, levels and lighting, `net/` only when the game is multiplayer, `assets/<domain>/<subject>/`, `tests/`
 and `tools/` (captures and probes, left out of the export). `docs/` this game's docs site (`design/` what the game
 is, `research/` what we learned building it). The folder, naming and dependency rules, and the check that enforces
-them, are the kit's `docs/engines/godot/project-conventions.md`. Workspace folders (`scratch/`, `refs/`, `vault/`, `tools/`)
-sit beside the repositories: `docs/` of the kit.
+them, are the kit's `docs/engines/godot/project-conventions.md`. Workspace folders (`repos/`, `scratch/`,
+`cache/`, `worktrees/`) sit beside the repositories: `docs/` of the kit. The shared pinned tools live at
+`pi-workspace/tools/` outside this workspace (per the workspace root's own `AGENTS.md`). The
+`uv run --project repos/gdstudio/python ...` commands are workspace-root-relative; the `--path game` and
+`gds check layout game` commands run from the repo checkout or a worktree root, where `game/` lives.
 
 ## Build and test
 
-- Godot (pinned, never a Steam copy): `$(uv run --project ../gdstudio/python gds tool path godot)`.
+- Godot (pinned, never a Steam copy): `$(uv run --project repos/gdstudio/python gds tool path godot)`.
 - Import and smoke run: `godot --headless --path game --import`, then `godot --headless --path game --quit-after 30`.
 - Tests (GdUnit4, installed untracked by `gds workspace init`): `godot --headless --path game -s
   res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests -rd <path outside the project, relative to game/> -c --ignoreHeadlessMode
   --fixed-fps 60`.
-- Layout check: `uv run --project ../gdstudio/python gds check layout game`.
+- Layout check: `uv run --project repos/gdstudio/python gds check layout game`.
 - Before committing: `uvx pre-commit run --all-files` (installed once with `uvx pre-commit install`).
 - Docs: `uvx --with-requirements requirements-docs.txt mkdocs build --strict`.
 
