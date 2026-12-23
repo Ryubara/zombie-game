@@ -21,6 +21,10 @@ import math
 import sys
 from pathlib import Path
 
+# The kit's layout check reads every folder under the project: the spec modules importing the library must
+# not leave a __pycache__ beside them.
+sys.dont_write_bytecode = True
+
 import bpy
 
 HERE = Path(__file__).resolve().parent
