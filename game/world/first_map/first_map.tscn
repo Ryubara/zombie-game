@@ -88,6 +88,34 @@ script = ExtResource("landmark")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -8)
 script = ExtResource("camp")
 
+; The arena's middle: the second landmark of the room, visible from the camp point inside
+; the arena ring (docs/design/map.md, Landmarks).
+[node name="Landmark2" type="Node3D" parent="Rooms/RoomNorthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -12)
+script = ExtResource("landmark")
+
+; One geometry-hidden spawn route per camp area (docs/design/map.md, Doors): the horde
+; arrives through the priced door and reaches the camp area by a corridor the camp point
+; cannot see into. The route hugs the arena ring's outside: the north strip behind the
+; ring's north stubs, the west strip behind its west stub, ending at the ring's
+; south-west corner, 4.95 m from the camp point.
+[node name="HiddenRoute" type="Node3D" parent="Rooms/RoomNorthWest"]
+
+[node name="Waypoint1" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -23.5)
+
+[node name="Waypoint2" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -23)
+
+[node name="Waypoint3" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -23)
+
+[node name="Waypoint4" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -4.5)
+
+[node name="Waypoint5" type="Node3D" parent="Rooms/RoomNorthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0, -4.5)
+
 [node name="RoomNorthEast" type="Node3D" parent="Rooms" groups=["CampRoom"]]
 
 [node name="Floor" parent="Rooms/RoomNorthEast" instance=ExtResource("blk")]
@@ -138,6 +166,37 @@ script = ExtResource("landmark")
 [node name="CampPoint" type="Node3D" parent="Rooms/RoomNorthEast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -8)
 script = ExtResource("camp")
+
+; The room's only interior geometry: one baffle segment standing between the camp point
+; and the hidden route's end, so the route's approach to the camp stays out of sight
+; (docs/design/map.md, Doors: "Geometry may hide one spawn route per area"). It clears
+; every perimeter edge line, the door's choke and the EmergencyRoute.
+[node name="Baffle1" parent="Rooms/RoomNorthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2, -13)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+; The second landmark of the room, on the open floor west of the camp point.
+[node name="Landmark2" type="Node3D" parent="Rooms/RoomNorthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -16)
+script = ExtResource("landmark")
+
+; One geometry-hidden spawn route per camp area (docs/design/map.md, Doors): the horde
+; arrives through the priced door, slips south-west along the room's west side and ends
+; 6 m from the camp point on the baffle's far side, out of the camp's sight.
+[node name="HiddenRoute" type="Node3D" parent="Rooms/RoomNorthEast"]
+
+[node name="Waypoint1" type="Node3D" parent="Rooms/RoomNorthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -23.5)
+
+[node name="Waypoint2" type="Node3D" parent="Rooms/RoomNorthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -20)
+
+[node name="Waypoint3" type="Node3D" parent="Rooms/RoomNorthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -16)
+
+[node name="Waypoint4" type="Node3D" parent="Rooms/RoomNorthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -14)
 
 [node name="RoomSouthWest" type="Node3D" parent="Rooms" groups=["CampRoom"]]
 
@@ -190,6 +249,36 @@ script = ExtResource("landmark")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, 5)
 script = ExtResource("camp")
 
+; One geometry-hidden spawn route per camp area (docs/design/map.md, Doors): the horde
+; arrives through the priced door, runs the room's east side behind the crescent's east
+; arcs, crosses the crescent's open interior and ends 4.6 m from the camp point. The arc
+; segments block every sample past the mouth reach from the camp point's eye.
+[node name="HiddenRoute" type="Node3D" parent="Rooms/RoomSouthWest"]
+
+[node name="Waypoint1" type="Node3D" parent="Rooms/RoomSouthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 23.5)
+
+[node name="Waypoint2" type="Node3D" parent="Rooms/RoomSouthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 23.5)
+
+[node name="Waypoint3" type="Node3D" parent="Rooms/RoomSouthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 23)
+
+[node name="Waypoint4" type="Node3D" parent="Rooms/RoomSouthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, 22.5)
+
+[node name="Waypoint5" type="Node3D" parent="Rooms/RoomSouthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 22.5)
+
+[node name="Waypoint6" type="Node3D" parent="Rooms/RoomSouthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 10)
+
+[node name="Waypoint7" type="Node3D" parent="Rooms/RoomSouthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0, 10)
+
+[node name="Waypoint8" type="Node3D" parent="Rooms/RoomSouthWest/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 8.5)
+
 [node name="RoomSouthEast" type="Node3D" parent="Rooms" groups=["CampRoom"]]
 
 [node name="Floor" parent="Rooms/RoomSouthEast" instance=ExtResource("blk")]
@@ -240,6 +329,36 @@ script = ExtResource("landmark")
 [node name="CampPoint" type="Node3D" parent="Rooms/RoomSouthEast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 2.5)
 script = ExtResource("camp")
+
+; The room's only interior geometry: one baffle segment screening the strip north of the
+; LoopPath core from the camp point, so the route's last leg stays out of sight (docs/
+; design/map.md, Doors: "Geometry may hide one spawn route per area"). It clears every
+; perimeter edge line, the door's choke and the EmergencyRoute.
+[node name="Baffle1" parent="Rooms/RoomSouthEast" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 2, 3)
+size = Vector3(1, 4, 4)
+material = ExtResource("wall")
+
+; One geometry-hidden spawn route per camp area (docs/design/map.md, Doors): the horde
+; arrives through the priced door, loops the room's west side — the south strip and the
+; west corridor, both shadowed by the LoopPath core — and ends 7.8 m from the camp point
+; on the strip north of the core, behind the baffle.
+[node name="HiddenRoute" type="Node3D" parent="Rooms/RoomSouthEast"]
+
+[node name="Waypoint1" type="Node3D" parent="Rooms/RoomSouthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 23.5)
+
+[node name="Waypoint2" type="Node3D" parent="Rooms/RoomSouthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 22)
+
+[node name="Waypoint3" type="Node3D" parent="Rooms/RoomSouthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 22)
+
+[node name="Waypoint4" type="Node3D" parent="Rooms/RoomSouthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 3)
+
+[node name="Waypoint5" type="Node3D" parent="Rooms/RoomSouthEast/HiddenRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 0, 3)
 
 ; Eight spawn volumes on the outer faces of the north/south ring strips, two per door:
 ; a zone opens when its door opens (docs/design/map.md, Spawns). The plan's "one per
