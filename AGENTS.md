@@ -12,8 +12,11 @@ apply here too. It started from the kit's `3d-blank` template (`gds new game`).
 `world/` maps, levels and lighting, `net/` only when the game is multiplayer, `assets/<domain>/<subject>/`, `tests/`
 and `tools/` (captures and probes, left out of the export). `docs/` this game's docs site (`design/` what the game
 is, `research/` what we learned building it). The folder, naming and dependency rules, and the check that enforces
-them, are the kit's `docs/engines/godot/project-conventions.md`. Workspace folders (`scratch/`, `cache/`, `tools/`)
-sit beside the repositories: `docs/` of the kit. Commands below run from the workspace root.
+them, are the kit's `docs/engines/godot/project-conventions.md`. Workspace folders (`repos/`, `scratch/`,
+`cache/`, `worktrees/`) sit beside the repositories: `docs/` of the kit. The shared pinned tools live at
+`pi-workspace/tools/` outside this workspace (per the workspace root's own `AGENTS.md`). The
+`uv run --project repos/gdstudio/python ...` commands are workspace-root-relative; the `--path game` and
+`gds check layout game` commands run from the repo checkout or a worktree root, where `game/` lives.
 
 ## Build and test
 
