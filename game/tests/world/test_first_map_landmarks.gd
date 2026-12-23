@@ -46,9 +46,11 @@ func before_test() -> void:
 	await get_tree().process_frame
 
 
-func _rooms() -> Array[Node]:
+## The campable rooms, by the group the choke test pins: the hidden-route check is a camp
+## room's contract (one route each), so a non-camp room landing under Rooms must not fail it.
+func _camp_rooms() -> Array[Node]:
 	var found: Array[Node] = []
-	for node in _map.get_node("Rooms").get_children():
+	for node in _map.get_tree().get_nodes_in_group("CampRoom"):
 		found.append(node)
 	return found
 
@@ -134,7 +136,7 @@ func test_every_camp_point_sees_at_least_one_landmark() -> void:
 ## hidden from the camp point.
 func test_every_camp_room_hides_one_spawn_route_from_its_camp_point() -> void:
 	var solids := _solid_aabbs()
-	for room in _rooms():
+	for room in _camp_rooms():
 		var label := str(room.name)
 		var routes: Array[Node] = []
 		for child in room.get_children():
