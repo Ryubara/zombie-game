@@ -44,6 +44,7 @@ and the player's counter is the economy: precision kills fund the map.
 | [Map](map.md) | The first map's plan: loops and kiting space, chokes, spawn and door pacing, landmarks. |
 | [Sound](sound.md) | The buses, the first sounds and the soundscape plan inside the ElevenLabs credit budget. |
 | [HUD](hud.md) | Every on-screen element, where it sits and what it must read in half a second. |
+| [Weapon styles](weapon-styles.md) | The view models' budgets, palette, bevels, hold points and `Muzzle`/`Eject` contract. |
 
 The reference numbers behind these pages were researched from public sources; each page cites them inline and
 marks what is our own decision rather than a reference figure.
