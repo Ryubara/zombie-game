@@ -3,10 +3,12 @@ extends Node3D
 ## door economy (#8) and the HUD (#9) find them here, by their script. No `class_name`: the
 ## markers are found by `map_markers.gd`'s collectors, not by a global registry.
 ##
-## The four kinds live beside this file, one script each: `SpawnVolume` (an `Area3D` with
-## `gates_to`), `DoorMarker` (a `Node3D` with `cost` and `opens_to`), `Landmark` and
-## `CampPoint` (plain `Node3D`s). A scene node can only carry the primary class of a script
-## file, so each kind needs its own file; this one holds the helpers that read them.
+## The five kinds live beside this file, one script each: `SpawnVolume` (an `Area3D` with
+## `gates_to`, naming a door or a boarded window), `DoorMarker` (a `Node3D` with `cost` and
+## `opens_to`), `BoardedWindow` (a `Node3D` with `boards`, `boards_max`, `opens_to` and a
+## `board_placed` signal), `Landmark` and `CampPoint` (plain `Node3D`s). A scene node can only
+## carry the primary class of a script file, so each kind needs its own file; this one holds
+## the helpers that read them.
 
 ## The standing player's eye height in metres: the map's visibility tests cast their rays
 ## at it and the capture tours film at it, so the sweep covers what the tests assert. The
@@ -15,6 +17,10 @@ const PLAYER_EYE_M := 1.7
 ## A floor block's top face sits at floor level, y 0 (the ring and room floors are 1 m
 ## blocks centred on y -0.5), within this tolerance.
 const FLOOR_TOP_TOLERANCE_M := 0.01
+
+## The BoardedWindow marker's script, loaded once: the collector and the gate check below
+## both read it.
+const BOARDED_WINDOW_SCRIPT := preload("res://world/first_map/boarded_window.gd")
 
 
 ## True when the node is a floor block: its measured box's top face is at floor level.
@@ -65,6 +71,17 @@ static func landmarks(root: Node) -> Array[Node]:
 ## Every CampPoint under `root`, in tree order.
 static func camp_points(root: Node) -> Array[Node]:
 	return _with_script(root, preload("res://world/first_map/camp_point.gd"))
+
+
+## Every BoardedWindow under `root`, in tree order.
+static func boarded_windows(root: Node) -> Array[Node]:
+	return _with_script(root, BOARDED_WINDOW_SCRIPT)
+
+
+## True when the node is one of the map's boarded windows: the spawn director reads the
+## window route as an always-open gate, so it must tell a window from a priced door.
+static func is_boarded_window(node: Node) -> bool:
+	return node != null and node.get_script() == BOARDED_WINDOW_SCRIPT
 
 
 static func _with_script(root: Node, script: Script) -> Array[Node]:

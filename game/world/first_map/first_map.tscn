@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://world/blocks/proto_block.tscn" id="blk"]
 [ext_resource type="Material" path="res://assets/materials/prototype/prototype_floor.tres" id="floor"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://world/first_map/landmark.gd" id="landmark"]
 [ext_resource type="Script" path="res://world/first_map/camp_point.gd" id="camp"]
 [ext_resource type="Script" path="res://world/first_map/escape_gate.gd" id="gate"]
+[ext_resource type="Script" path="res://world/first_map/boarded_window.gd" id="bwindow"]
 [ext_resource type="Script" path="res://world/first_map/first_map.gd" id="nav"]
 
 [sub_resource type="BoxShape3D" id="spawn_box"]
@@ -15,6 +16,9 @@ size = Vector3(6, 4, 6)
 
 [sub_resource type="BoxShape3D" id="gate_box"]
 size = Vector3(1.5, 4, 1.5)
+
+[sub_resource type="BoxMesh" id="board_mesh"]
+size = Vector3(2.2, 0.28, 0.12)
 
 [node name="FirstMap" type="Node3D"]
 script = ExtResource("nav")
@@ -233,9 +237,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 2, 12)
 size = Vector3(1, 4, 24)
 material = ExtResource("wall")
 
-[node name="WallSouth" parent="Rooms/RoomSouthWest" instance=ExtResource("blk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 2, 23.5)
-size = Vector3(11, 4, 1)
+; The window gap (docs/design/map.md, Doors: "zombies only enter where a window or board
+; exists"; the maintainer's session-9 ruling on #33): the wall line splits around a 2 m
+; window opening at x -20..-18, the same width the door gaps carry, so the baked navmesh
+; keeps the route walkable. The BoardedWindow entity carries the window's board data and
+; the Board* children are its collision-free visual boards.
+[node name="WallSouthA" parent="Rooms/RoomSouthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 2, 23.5)
+size = Vector3(4, 4, 1)
+material = ExtResource("wall")
+
+[node name="WallSouthB" parent="Rooms/RoomSouthWest" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 2, 23.5)
+size = Vector3(5, 4, 1)
 material = ExtResource("wall")
 
 [node name="WallSouth2" parent="Rooms/RoomSouthWest" instance=ExtResource("blk")]
@@ -248,6 +262,55 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 23.5)
 script = ExtResource("door")
 cost = 700
 opens_to = NodePath("..")
+
+; The starting room's boarded window (the room the player spawns facing, main.tscn's
+; coordinator ruling): the window route's gate. Its zone is open from run start — no
+; purchase opens it — and the player's board-repair hold pays the table's board row
+; through `board_placed` (the round runner wires it). The scene's figure for the board
+; capacity is this lane's ledgered choice: round 1's kills plus the boards reach the
+; first door's 500 (docs/design/map.md: early doors are affordable within about one round
+; of farming; numbers.md pins the 10-per-board payout, not the count).
+[node name="BoardedWindow" type="Node3D" parent="Rooms/RoomSouthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, 23.5)
+script = ExtResource("bwindow")
+boards_max = 6
+opens_to = NodePath("..")
+
+[node name="Board1" type="MeshInstance3D" parent="Rooms/RoomSouthWest/BoardedWindow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("board_mesh")
+material_override = ExtResource("wall")
+visible = false
+
+[node name="Board2" type="MeshInstance3D" parent="Rooms/RoomSouthWest/BoardedWindow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("board_mesh")
+material_override = ExtResource("wall")
+visible = false
+
+[node name="Board3" type="MeshInstance3D" parent="Rooms/RoomSouthWest/BoardedWindow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+mesh = SubResource("board_mesh")
+material_override = ExtResource("wall")
+visible = false
+
+[node name="Board4" type="MeshInstance3D" parent="Rooms/RoomSouthWest/BoardedWindow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+mesh = SubResource("board_mesh")
+material_override = ExtResource("wall")
+visible = false
+
+[node name="Board5" type="MeshInstance3D" parent="Rooms/RoomSouthWest/BoardedWindow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 0)
+mesh = SubResource("board_mesh")
+material_override = ExtResource("wall")
+visible = false
+
+[node name="Board6" type="MeshInstance3D" parent="Rooms/RoomSouthWest/BoardedWindow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("board_mesh")
+material_override = ExtResource("wall")
+visible = false
 
 [node name="Landmark" type="Node3D" parent="Rooms/RoomSouthWest"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 16)
@@ -445,6 +508,19 @@ gates_to = NodePath("../../Rooms/RoomSouthEast/Door")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeSouthEastB"]
 shape = SubResource("spawn_box")
 
+; The window route's volume (the maintainer's session-9 ruling on #33): it gates to the
+; starting room's BoardedWindow, whose zone is open from run start — no purchase — so
+; round 1 runs on the kills and the board repairs with a pistol only. It keeps every pin
+; the door volumes carry: 0.5 m of clearance under it (the y-span's own margin, as above)
+; and the ~13 m search bound to its gate (test_first_map_spawns.gd).
+[node name="SpawnVolumeSouthWestWindow" type="Area3D" parent="SpawnVolumes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 2.5, 34)
+script = ExtResource("spawn")
+gates_to = NodePath("../../Rooms/RoomSouthWest/BoardedWindow")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpawnVolumes/SpawnVolumeSouthWestWindow"]
+shape = SubResource("spawn_box")
+
 ; The grounded spawn approaches (issue #29): one floor apron under every spawn volume, its
 ; top at floor level (y 0) like every other floor block, reaching 0.5 m past the volume's
 ; footprint and overlapping the ring's outer strip so the baked navmesh joins the apron to
@@ -481,6 +557,14 @@ material = ExtResource("floor")
 
 [node name="FloorSpawnApproachSouthWestB" parent="SpawnApproaches" instance=ExtResource("blk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -0.5, 32)
+size = Vector3(7, 1, 11)
+material = ExtResource("floor")
+
+; The window route's apron (issue #33): the window volume's floor, the same construction
+; as the door volumes' — top at floor level, reaching past the volume's footprint and
+; overlapping the ring's south strip so the baked navmesh joins it to the walkable ring.
+[node name="FloorSpawnApproachSouthWestWindow" parent="SpawnApproaches" instance=ExtResource("blk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, -0.5, 32)
 size = Vector3(7, 1, 11)
 material = ExtResource("floor")
 

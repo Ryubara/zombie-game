@@ -1,6 +1,7 @@
 # The first map's blockout structure: one closed exterior ring, rooms that open only
-# through their priced door or their tagged emergency gap, and the tagged markers the
-# later systems read.
+# through their priced door, their tagged emergency gap or their boarded window (the
+# opening the dead enter through — the maintainer's session-9 ruling on #33), and the
+# tagged markers the later systems read.
 extends GdUnitTestSuite
 
 const SCENE := "res://world/first_map/first_map.tscn"
@@ -204,8 +205,11 @@ func test_every_room_opens_only_through_a_priced_door_or_its_emergency_gap() -> 
 		for waypoint in route.get_children():
 			var wp: Vector3 = (waypoint as Node3D).global_position
 			escape_points.append(Vector2(wp.x, wp.z))
-		# Sample the room's perimeter: every open sample belongs to a door gap or to the
-		# room's tagged emergency gap, so the room is reached only through one of the two.
+		# Sample the room's perimeter: every open sample belongs to a door gap, to the
+		# room's boarded window (the opening the dead enter through — the maintainer's
+		# session-9 ruling on #33), or to the room's tagged emergency gap, so the room is
+		# reached only through one of the three.
+		var windows := MARKERS.boarded_windows(_map)
 		var open_samples := 0
 		var edges := [
 			[
@@ -255,12 +259,15 @@ func test_every_room_opens_only_through_a_priced_door_or_its_emergency_gap() -> 
 					nearest = minf(nearest, door_point.distance_to(point))
 				for escape_point in escape_points:
 					nearest = minf(nearest, escape_point.distance_to(point))
+				for window in windows:
+					var window_pos := (window as Node3D).global_position
+					nearest = minf(nearest, Vector2(window_pos.x, window_pos.z).distance_to(point))
 				(
 					assert_float(nearest)
 					. override_failure_message(
 						(
-							"%s has an open sample at %s with no door or emergency gap near it"
-							% [str(room.name), str(point)]
+							"%s has an open sample at %s with no door, boarded window or "
+							+ "emergency gap near it" % [str(room.name), str(point)]
 						)
 					)
 					. is_less_equal(DOOR_SAMPLE_REACH_M)
@@ -313,6 +320,7 @@ func test_spawn_volumes_sit_outside_every_walkable_area() -> void:
 		walkable.append(_room_floor(room))
 		walkable.append_array(_room_walls(room))
 	var doors := MARKERS.door_markers(_map)
+	var windows := MARKERS.boarded_windows(_map)
 	var volumes := MARKERS.spawn_volumes(_map)
 	assert_int(volumes.size()).is_greater(0)
 	for found in volumes:
@@ -334,8 +342,10 @@ func test_spawn_volumes_sit_outside_every_walkable_area() -> void:
 		var gates_to: Node = volume.get_node_or_null(volume.get(&"gates_to"))
 		assert_object(gates_to).override_failure_message(str(volume.name)).is_not_null()
 		(
-			assert_bool(doors.has(gates_to))
-			. override_failure_message(str(volume.name) + " must be gated by a door")
+			assert_bool(doors.has(gates_to) or windows.has(gates_to))
+			. override_failure_message(
+				str(volume.name) + " must be gated by a door or boarded window"
+			)
 			. is_true()
 		)
 

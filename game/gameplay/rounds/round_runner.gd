@@ -8,10 +8,12 @@ extends Node
 ## the player's health state reports the run's last down.
 ##
 ## It carries no priced figure of its own beyond the round-end beat (ledgered: numbers.md pins
-## no inter-round pause); every cost is the ledger's data or the map's `DoorMarker.cost`. The
-## award wiring pays the headshot kill and the torso kill from the hit event's headshot flag --
-## the limb kill (50) waits for a limb-carrying event (ledgered in the plan), so a non-headshot
-## kill pays the torso value 60 for now.
+## no inter-round pause); every cost is the ledger's data or the map's `DoorMarker.cost`, and
+## every board-repair payout is the ledger's board row. The award wiring pays the headshot kill
+## and the torso kill from the hit event's headshot flag -- the limb kill (50) waits for a
+## limb-carrying event (ledgered in the plan), so a non-headshot kill pays the torso value 60
+## for now -- and pays the boarded window's board row from the window's own `board_placed`
+## signal (the player's completed repair hold places the board; player.gd).
 
 ## Emitted when a round begins, carrying its number (round 1 from `begin`).
 signal round_started(round_number: int)
@@ -24,6 +26,10 @@ signal run_ended(round_number: int)
 ## inter-round figure; 2.0 s is this lane's design choice (ledgered). The headless proof sets
 ## `round_beat_seconds` to 0 for a deterministic transition.
 const ROUND_BEAT_SECONDS := 2.0
+
+## The first map's marker collectors: the boarded windows the repair payouts ride are found
+## by their script here, as the director finds the spawn volumes.
+const MARKERS := preload("res://world/first_map/map_markers.gd")
 
 ## The spawn director this runner drives; injected before `begin`.
 var director: SpawnDirector
@@ -57,6 +63,12 @@ func begin() -> void:
 	# rides the completion (player_interact.gd's contract).
 	player.interact.points_source = ledger.points_source()
 	player.interact.interact_completed.connect(_on_interact_completed)
+	# The map's boarded windows pay the board row through their own signal: the player's
+	# completed repair hold places a board (player.gd), the window announces it, the
+	# ledger awards.
+	if director.map_root != null:
+		for window in MARKERS.boarded_windows(director.map_root):
+			window.connect(&"board_placed", _on_board_placed)
 	run_active = true
 	_start_round(1)
 
@@ -117,6 +129,14 @@ func _on_zombie_hit(_damage: int, headshot: bool, zombie: Zombie) -> void:
 ## nothing, so its spend is a no-op).
 func _on_interact_completed(_action: StringName, cost: int) -> void:
 	ledger.spend(cost)
+
+
+## One boarded window placed a board: the table's board row pays (numbers.md, The economy
+## -> Earning: "a boarded window repaired 10 per board") and rolls into the round's points.
+func _on_board_placed(_board_count: int) -> void:
+	var amount: int = PointsLedger.POINTS_TABLE["board_repair"]
+	ledger.award(amount)
+	points_this_round += amount
 
 
 ## The player's last down: the run is over; no further round starts.
