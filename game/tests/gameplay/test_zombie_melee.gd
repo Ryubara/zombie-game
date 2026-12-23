@@ -135,26 +135,39 @@ func test_a_target_just_outside_the_reach_fails_the_range_check() -> void:
 	assert_bool(zombie.melee.can_attack()).is_false()
 
 
+# The zombie's facing turn (issue #11) rotates it onto anything within its reach, so the cone
+# geometry is judged synchronously by can_attack() at an explicit standoff — the pattern the
+# range test uses, with the nodes through the tree, because a Node3D's global transform reads
+# zero while it sits outside one. The pinned cone stays 60° full width: ±30° around the
+# forward. No physics frame runs between the standoff and the check, so the turn never gets
+# a step in.
 func test_a_target_behind_outside_the_cone_fails_the_cone_check() -> void:
-	var arena := await _arena()
-	# 120° yaw off the forward: inside the reach but well outside the 60° cone, so no swing.
-	var zombie := await _aimed_pair(arena, 120.0)
-	var hits := [0]
-	zombie.hit_landed.connect(func(_hit: Node3D, _damage: int) -> void: hits[0] += 1)
-	for _frame in 10:
-		await get_tree().physics_frame
-	assert_int(hits[0]).is_zero()
+	var zombie: Zombie = auto_free(load(ZOMBIE).instantiate())
+	add_child(zombie)
+	var target: Node3D = auto_free(Node3D.new())
+	# 120° yaw off the default -Z forward: inside the reach but well outside the cone.
+	target.position = Vector3(0.0, 0.0, -(RANGE - 0.1)).rotated(Vector3.UP, deg_to_rad(120.0))
+	add_child(target)
+	zombie.target = target
+	assert_bool(zombie.melee.can_attack()).is_false()
 
 
 func test_a_target_inside_the_cone_but_past_the_half_angle_fails() -> void:
-	var arena := await _arena()
-	# 45° off the forward: beyond the cone's 30° half-angle, so the 60° cone excludes it.
-	var zombie := await _aimed_pair(arena, 45.0)
-	var hits := [0]
-	zombie.hit_landed.connect(func(_hit: Node3D, _damage: int) -> void: hits[0] += 1)
-	for _frame in 10:
-		await get_tree().physics_frame
-	assert_int(hits[0]).is_zero()
+	var zombie: Zombie = auto_free(load(ZOMBIE).instantiate())
+	add_child(zombie)
+	# One target per angle: each node takes its standoff once, in the tree.
+	var past: Node3D = auto_free(Node3D.new())
+	# 45° off the forward: beyond the cone's 30° half-angle, so the 60° cone excludes it...
+	past.position = Vector3(0.0, 0.0, -(RANGE - 0.1)).rotated(Vector3.UP, deg_to_rad(45.0))
+	add_child(past)
+	zombie.target = past
+	assert_bool(zombie.melee.can_attack()).is_false()
+	# ...while 20° off passes: the cone is exactly the pinned 60° full width.
+	var inside: Node3D = auto_free(Node3D.new())
+	inside.position = Vector3(0.0, 0.0, -(RANGE - 0.1)).rotated(Vector3.UP, deg_to_rad(20.0))
+	add_child(inside)
+	zombie.target = inside
+	assert_bool(zombie.melee.can_attack()).is_true()
 
 
 func test_a_downed_target_is_skipped() -> void:
