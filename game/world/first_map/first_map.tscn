@@ -369,11 +369,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 0, 3)
 ; (maintainer ruling 2026-12-23; a later task may add east/west doors or rule the
 ; distribution). The bound is a search radius, NOT a walkability promise: #7 must not
 ; assume volume-to-door is walkable within it. Each box clears every floor and wall by
-; at least 0.5 m (pinned); the built clearance is 1.0 m.
+; at least 0.5 m (pinned); the built clearance is 1.0 m. The boxes sit 0.5 m above the
+; ring's top (y 0): the y-span carries its own margin instead of resting on the z-gap
+; alone, where any floor raise at all used to overlap the boxes with the floor plane
+; (issue #20's deferred minor).
 [node name="SpawnVolumes" type="Node3D" parent="."]
 
 [node name="SpawnVolumeNorthWestA" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2, -34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2.5, -34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomNorthWest/Door")
 
@@ -381,7 +384,7 @@ gates_to = NodePath("../../Rooms/RoomNorthWest/Door")
 shape = SubResource("spawn_box")
 
 [node name="SpawnVolumeNorthWestB" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2, -34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.5, -34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomNorthWest/Door")
 
@@ -389,7 +392,7 @@ gates_to = NodePath("../../Rooms/RoomNorthWest/Door")
 shape = SubResource("spawn_box")
 
 [node name="SpawnVolumeNorthEastA" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2, -34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.5, -34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomNorthEast/Door")
 
@@ -397,7 +400,7 @@ gates_to = NodePath("../../Rooms/RoomNorthEast/Door")
 shape = SubResource("spawn_box")
 
 [node name="SpawnVolumeNorthEastB" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2, -34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.5, -34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomNorthEast/Door")
 
@@ -405,7 +408,7 @@ gates_to = NodePath("../../Rooms/RoomNorthEast/Door")
 shape = SubResource("spawn_box")
 
 [node name="SpawnVolumeSouthWestA" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2, 34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2.5, 34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomSouthWest/Door")
 
@@ -413,7 +416,7 @@ gates_to = NodePath("../../Rooms/RoomSouthWest/Door")
 shape = SubResource("spawn_box")
 
 [node name="SpawnVolumeSouthWestB" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2, 34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.5, 34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomSouthWest/Door")
 
@@ -421,7 +424,7 @@ gates_to = NodePath("../../Rooms/RoomSouthWest/Door")
 shape = SubResource("spawn_box")
 
 [node name="SpawnVolumeSouthEastA" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2, 34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.5, 34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomSouthEast/Door")
 
@@ -429,7 +432,7 @@ gates_to = NodePath("../../Rooms/RoomSouthEast/Door")
 shape = SubResource("spawn_box")
 
 [node name="SpawnVolumeSouthEastB" type="Area3D" parent="SpawnVolumes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2, 34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.5, 34)
 script = ExtResource("spawn")
 gates_to = NodePath("../../Rooms/RoomSouthEast/Door")
 
